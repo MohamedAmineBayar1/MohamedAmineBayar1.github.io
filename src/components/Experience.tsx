@@ -1,21 +1,24 @@
 import { ArrowUpRight } from 'lucide-react';
-import { EXPERIENCES, PROJECTS } from '../data/portfolioData';
+import { useContent } from '../i18n';
 import { Reveal, SectionHeader } from './ui';
 
 export default function Experience() {
+  const c = useContent();
+  const t = c.ui.experience;
+  const allProjects = [...c.projects, ...c.personalProjects];
   return (
     <section id="experience" className="bg-surface px-5 py-24 md:px-8 md:py-32">
       <div className="mx-auto max-w-6xl">
         <SectionHeader
           index="04"
-          eyebrow="Experience"
-          title="Where I've worked"
-          intro="Four internships: two in AI engineering, two shipping business software to real users."
+          eyebrow={t.eyebrow}
+          title={t.title}
+          intro={t.intro}
         />
 
         <ol className="border-t border-fg">
-          {EXPERIENCES.map((e, i) => {
-            const projects = PROJECTS.filter((p) => e.projectIds.includes(p.id));
+          {c.experiences.map((e, i) => {
+            const projects = allProjects.filter((p) => e.projectIds.includes(p.id));
             return (
               <Reveal key={e.id} delay={i * 0.04}>
                 <li className="grid gap-4 border-b border-line py-8 md:grid-cols-12 md:gap-8 md:py-10">

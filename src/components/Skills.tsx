@@ -1,26 +1,29 @@
-import { CORE_SKILLS, EDUCATION_LIST, SKILL_CATEGORIES } from '../data/portfolioData';
+import { CORE_SKILLS } from '../data/portfolioData';
+import { useContent } from '../i18n';
 import { Reveal, SectionHeader, Tag } from './ui';
 
 export default function Skills() {
+  const c = useContent();
+  const t = c.ui.skills;
   return (
     <section id="skills" className="bg-paper px-5 py-24 md:px-8 md:py-32">
       <div className="mx-auto max-w-6xl">
         <SectionHeader
           index="05"
-          eyebrow="Toolkit"
-          title="Skills & education"
+          eyebrow={t.eyebrow}
+          title={t.title}
           intro={
             <>
               <span className="inline-flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-cobalt" /> Highlighted
-              </span>{' '}
-              tools are the ones I've used most in shipped projects.
+                <span className="h-2.5 w-2.5 rounded-full bg-cobalt" /> {t.highlighted}
+              </span>
+              {t.introRest}
             </>
           }
         />
 
         <div className="grid gap-x-12 gap-y-10 md:grid-cols-2">
-          {SKILL_CATEGORIES.map((c, i) => (
+          {c.skillCategories.map((c, i) => (
             <Reveal key={c.title} delay={(i % 2) * 0.06}>
               <h3 className="mb-4 border-b border-line pb-3 font-sans text-sm font-semibold uppercase tracking-wider text-fg">
                 {c.title}
@@ -37,7 +40,7 @@ export default function Skills() {
         </div>
 
         <div id="education" className="mt-20 grid scroll-mt-24 gap-6 md:grid-cols-2">
-          {EDUCATION_LIST.map((e, i) => (
+          {c.education.map((e, i) => (
             <Reveal key={e.institution} delay={i * 0.08}>
               <article className="h-full rounded-3xl bg-surface p-7 ring-1 ring-line md:p-8">
                 <div className="mb-6 flex items-center justify-between gap-4">
@@ -56,7 +59,7 @@ export default function Skills() {
                 </p>
                 {e.coursework && (
                   <p className="mt-5 text-sm leading-relaxed text-fg/70">
-                    <span className="font-semibold text-fg">Coursework: </span>
+                    <span className="font-semibold text-fg">{t.coursework}</span>
                     {e.coursework.join(', ')}
                   </p>
                 )}

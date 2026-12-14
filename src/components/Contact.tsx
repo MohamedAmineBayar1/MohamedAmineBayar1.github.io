@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { ArrowUpRight, Check, Copy, FileText, Github, Linkedin, Mail, Phone } from 'lucide-react';
-import { AVAILABILITY, PERSONAL_INFO } from '../data/portfolioData';
+import { PERSONAL_INFO } from '../data/portfolioData';
+import { useContent } from '../i18n';
 import { Reveal } from './ui';
 
 export default function Contact({ onOpenResume }: { onOpenResume: () => void }) {
+  const c = useContent();
+  const t = c.ui.contact;
   const [copied, setCopied] = useState(false);
 
   const copyEmail = async () => {
@@ -21,27 +24,26 @@ export default function Contact({ onOpenResume }: { onOpenResume: () => void }) 
     ...(PERSONAL_INFO.githubUrl
       ? [{ icon: Github, label: 'GitHub', value: PERSONAL_INFO.githubUrl.replace(/^https?:\/\//, ''), href: PERSONAL_INFO.githubUrl }]
       : []),
-    { icon: Phone, label: 'Phone', value: PERSONAL_INFO.phone, href: PERSONAL_INFO.phoneHref },
+    { icon: Phone, label: t.phone, value: PERSONAL_INFO.phone, href: PERSONAL_INFO.phoneHref },
   ];
 
   return (
     <section id="contact" className="bg-ink dark:bg-surface px-5 py-24 text-white md:px-8 md:py-32">
       <div className="mx-auto max-w-6xl">
         <Reveal>
-          <p className="mb-6 font-mono text-xs uppercase tracking-[0.18em] text-lime">06 / Contact</p>
+          <p className="mb-6 font-mono text-xs uppercase tracking-[0.18em] text-lime">06 / {t.eyebrow}</p>
           <h2 className="max-w-4xl text-5xl font-bold leading-[0.95] tracking-[-0.035em] md:text-7xl">
-            Need an AI engineering intern from {AVAILABILITY.start}?
+            {t.title}
           </h2>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/70">
-            I'm available for a 6-month end-of-studies internship (PFE). Send me the role and a
-            line about your team.
+            {t.body}
           </p>
         </Reveal>
 
         <Reveal delay={0.1} className="mt-12 grid gap-6 lg:grid-cols-12">
           <div className="flex flex-col justify-between gap-6 rounded-3xl bg-brand p-7 md:p-9 lg:col-span-7">
             <div>
-              <p className="font-mono text-xs uppercase tracking-wider text-white/60">Email</p>
+              <p className="font-mono text-xs uppercase tracking-wider text-white/60">{t.email}</p>
               <a
                 href={`mailto:${PERSONAL_INFO.email}`}
                 className="mt-2 block break-all font-display text-2xl font-semibold underline-offset-4 hover:underline md:text-3xl"
@@ -51,10 +53,10 @@ export default function Contact({ onOpenResume }: { onOpenResume: () => void }) 
             </div>
             <div className="flex flex-wrap gap-3">
               <a
-                href={`mailto:${PERSONAL_INFO.email}?subject=${encodeURIComponent('End-of-studies internship')}`}
+                href={`mailto:${PERSONAL_INFO.email}?subject=${encodeURIComponent(t.mailSubject)}`}
                 className="inline-flex items-center gap-2 rounded-full bg-lime px-6 py-3 font-semibold text-ink transition hover:bg-white"
               >
-                <Mail className="h-4 w-4" /> Write to me
+                <Mail className="h-4 w-4" /> {t.write}
               </a>
               <button
                 type="button"
@@ -62,14 +64,14 @@ export default function Contact({ onOpenResume }: { onOpenResume: () => void }) 
                 className="inline-flex items-center gap-2 rounded-full px-5 py-3 font-semibold ring-1 ring-white/40 transition hover:bg-white/10 cursor-pointer"
               >
                 {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                {copied ? 'Copied' : 'Copy address'}
+                {copied ? t.copied : t.copy}
               </button>
               <button
                 type="button"
                 onClick={onOpenResume}
                 className="inline-flex items-center gap-2 rounded-full px-5 py-3 font-semibold ring-1 ring-white/40 transition hover:bg-white/10 cursor-pointer"
               >
-                <FileText className="h-4 w-4" /> Résumé
+                <FileText className="h-4 w-4" /> {c.ui.resume}
               </button>
             </div>
           </div>
@@ -92,7 +94,7 @@ export default function Contact({ onOpenResume }: { onOpenResume: () => void }) 
                 </a>
               </li>
             ))}
-            <li className="px-6 py-5 text-sm text-white/60">Based in {PERSONAL_INFO.location} · {AVAILABILITY.workMode}</li>
+            <li className="px-6 py-5 text-sm text-white/60">{t.basedIn} {c.location} · {c.availability.workMode}</li>
           </ul>
         </Reveal>
       </div>

@@ -2,21 +2,17 @@ import { useEffect, useState } from 'react';
 import { FileText, Menu, Moon, Sun, X } from 'lucide-react';
 import { PERSONAL_INFO } from '../data/portfolioData';
 import { useTheme } from '../useTheme';
+import { useLang, type Lang } from '../i18n';
 
-const NAV_LINKS = [
-  { id: 'about', label: 'About' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'personal', label: 'Personal' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'contact', label: 'Contact' },
-];
+const NAV_IDS = ['about', 'projects', 'personal', 'experience', 'skills', 'contact'] as const;
 
 export default function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState('');
   const { theme, toggle } = useTheme();
+  const { lang, setLang, c } = useLang();
+  const t = c.ui;
 
   useEffect(() => {
     const onScroll = () => {
@@ -32,7 +28,7 @@ export default function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
       },
       { rootMargin: '-45% 0px -50% 0px' },
     );
-    NAV_LINKS.forEach(({ id }) => {
+    NAV_IDS.forEach((id) => {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     });
@@ -57,8 +53,8 @@ export default function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
           {PERSONAL_INFO.shortName}
         </a>
 
-        <nav className="hidden md:flex items-center gap-1" aria-label="Main">
-          {NAV_LINKS.map(({ id, label }) => (
+        <nav className="hidden lg:flex items-center gap-1" aria-label="Main">
+          {NAV_IDS.map((id) => (
             <a
               key={id}
               href={`#${id}`}
@@ -72,20 +68,46 @@ export default function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
                     : 'text-white/80 hover:text-white'
               }`}
             >
-              {label}
+              {t.nav[id]}
             </a>
           ))}
         </nav>
 
         <div className="flex items-center gap-2">
+          <div
+            role="group"
+            aria-label={t.language}
+            className={`flex h-9 items-center rounded-full p-0.5 ring-1 ${light ? 'ring-line' : 'ring-white/30'}`}
+          >
+            {(['en', 'fr'] as Lang[]).map((l) => (
+              <button
+                key={l}
+                type="button"
+                lang={l}
+                onClick={() => setLang(l)}
+                aria-pressed={lang === l}
+                className={`h-8 rounded-full px-2.5 font-mono text-xs font-medium uppercase transition-colors cursor-pointer ${
+                  lang === l
+                    ? light
+                      ? 'bg-fg text-paper'
+                      : 'bg-white text-cobalt-deep'
+                    : light
+                      ? 'text-fg/60 hover:text-fg'
+                      : 'text-white/70 hover:text-white'
+                }`}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
           <button
             type="button"
             onClick={toggle}
             className={`grid h-9 w-9 place-items-center rounded-full transition-colors cursor-pointer ${
               light ? 'ring-1 ring-line hover:bg-surface' : 'ring-1 ring-white/30 hover:bg-white/10'
             }`}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+            aria-label={theme === 'dark' ? t.toLight : t.toDark}
+            title={theme === 'dark' ? t.toLight : t.toDark}
           >
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
@@ -97,13 +119,13 @@ export default function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
             }`}
           >
             <FileText className="h-4 w-4" />
-            Résumé
+            {t.resume}
           </button>
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
-            className="md:hidden rounded-lg p-2 cursor-pointer"
-            aria-label={open ? 'Close menu' : 'Open menu'}
+            className="lg:hidden rounded-lg p-2 cursor-pointer"
+            aria-label={open ? t.closeMenu : t.openMenu}
             aria-expanded={open}
           >
             {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -112,15 +134,15 @@ export default function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
       </div>
 
       {open && (
-        <div className="md:hidden border-t border-line px-5 pb-6 pt-2">
-          {NAV_LINKS.map(({ id, label }) => (
+        <div className="lg:hidden border-t border-line px-5 pb-6 pt-2">
+          {NAV_IDS.map((id) => (
             <a
               key={id}
               href={`#${id}`}
               onClick={() => setOpen(false)}
               className="block border-b border-line py-3 font-display text-2xl font-semibold"
             >
-              {label}
+              {t.nav[id]}
             </a>
           ))}
           <button
@@ -131,7 +153,7 @@ export default function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
             }}
             className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-cobalt py-3 font-semibold text-white"
           >
-            <FileText className="h-4 w-4" /> View résumé
+            <FileText className="h-4 w-4" /> {t.viewResume}
           </button>
         </div>
       )}

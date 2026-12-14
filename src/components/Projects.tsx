@@ -1,4 +1,5 @@
 import { ArrowRight, ArrowUpRight, Github, Play } from 'lucide-react';
+import { useContent } from '../i18n';
 import type { ReactNode } from 'react';
 import type { Project } from '../types/portfolio';
 import { Reveal, SectionHeader, Tag } from './ui';
@@ -98,9 +99,10 @@ function FeaturedCard({ project: p, label, card }: { project: Project; label: st
 
 /** Vertical pipeline diagram: the system at a glance. */
 function Flow({ steps }: { steps: string[] }) {
+  const t = useContent().ui;
   return (
     <div>
-      <p className="mb-4 font-mono text-xs uppercase tracking-wider text-white/60">How it works</p>
+      <p className="mb-4 font-mono text-xs uppercase tracking-wider text-white/60">{t.howItWorks}</p>
       <ol className="relative space-y-3">
         {steps.map((s, i) => (
           <li key={s} className="relative flex items-center gap-3">
@@ -169,7 +171,7 @@ function ProjectLinks({ project }: { project: Project }) {
   return (
     <div className="mt-6 flex flex-wrap gap-3">
       {project.links.map((l, i) => {
-        const Icon = l.href.includes('github.com') ? Github : l.label.toLowerCase().includes('play') ? Play : ArrowUpRight;
+        const Icon = l.icon === 'github' ? Github : l.icon === 'play' ? Play : ArrowUpRight;
         return (
           <a
             key={l.href}
