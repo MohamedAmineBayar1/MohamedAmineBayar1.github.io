@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Theme-aware tokens: values flip under .dark (see below). */
+  --color-paper: #f6f5f1; /* page background */
+  --color-surface: #ffffff; /* alternate sections, cards */
+  --color-fg: #0e1014; /* body text */
+  --color-muted: #5b6170;
+  --color-line: #e2e0d8;
+  --color-cobalt: #0553f5; /* accent: links, highlights, buttons */
+  --color-brand: #0553f5; /* big blue surfaces (hero, project panels) */
+  --color-brand-deep: #0340c4;
+
+  /* Fixed tokens: same in both themes. */
+  --color-ink: #0e1014; /* dark surfaces, text on lime */
+  --color-cobalt-deep: #0340c4;
+  --color-lime: #c6ff3d;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+.dark {
+  color-scheme: dark;
+  --color-paper: #0b0d12;
+  --color-surface: #12151c;
+  --color-fg: #e9ebf0;
+  --color-muted: #9aa1b0;
+  --color-line: #262b36;
+  --color-cobalt: #5b8cff;
+  --color-brand: #0a2a86;
+  --color-brand-deep: #071d5e;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body,
+section,
+header,
+article {
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--color-paper);
+  color: var(--color-fg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--color-lime);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-cobalt);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Faint engineering grid used on the hero */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.07) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black 40%, transparent 100%);
+}
