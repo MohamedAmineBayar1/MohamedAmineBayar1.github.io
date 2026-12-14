@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { motion } from 'motion/react';
-import { ArrowDown, ArrowUpRight, Github, Linkedin, Mail, MapPin } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Github, Linkedin, Mail, MapPin, Sparkles } from 'lucide-react';
 import { PERSONAL_INFO } from '../data/portfolioData';
 import { useContent } from '../i18n';
 
@@ -75,6 +75,13 @@ export default function Hero({ onOpenResume }: { onOpenResume: () => void }) {
             >
               {c.ui.resume} <ArrowUpRight className="h-4 w-4" />
             </button>
+            <a
+              href="/lab/"
+              className="group inline-flex items-center gap-2 rounded-full px-3 py-3.5 font-semibold text-white/90 underline-offset-4 transition hover:text-lime hover:underline"
+            >
+              <Sparkles className="h-4 w-4 text-lime transition group-hover:rotate-12" />
+              {c.ui.explore3d}
+            </a>
           </div>
 
           <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-white/75">

@@ -124,5 +124,31 @@ export interface Content {
     };
     footer: { credit: string; backToTop: string };
     resumeModal: { subtitle: string; download: string; open: string; close: string };
+    /** Link from the hero to the 3D page. */
+    explore3d: string;
+  };
+  lab: {
+    title: string;
+    intro: string;
+    searchLabel: string;
+    searchPlaceholder: string;
+    suggestions: string[];
+    results: string;
+    noResults: string;
+    hintDesktop: string;
+    hintMobile: string;
+    classic: string;
+    loading: string;
+    note: string;
+    reset: string;
+    zoomIn: string;
+    zoomOut: string;
+    close: string;
+    kinds: Record<'project' | 'experience' | 'education' | 'skill', string>;
+    usedIn: string;
+    skillsUsed: string;
+    projects: string;
+    coursework: string;
+    legend: string;
   };
 }

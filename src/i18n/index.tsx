@@ -27,13 +27,13 @@ interface LangContextValue {
 
 const LangContext = createContext<LangContextValue | null>(null);
 
-export function LangProvider({ children }: { children: ReactNode }) {
+export function LangProvider({ children, title }: { children: ReactNode; title?: (c: Content) => string }) {
   const [lang, setLangState] = useState<Lang>(initialLang);
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = DICT[lang].meta.title;
-  }, [lang]);
+    document.title = title ? title(DICT[lang]) : DICT[lang].meta.title;
+  }, [lang, title]);
 
   const setLang = useCallback((next: Lang) => {
     setLangState(next);
