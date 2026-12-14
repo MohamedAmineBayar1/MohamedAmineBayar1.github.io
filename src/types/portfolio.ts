@@ -127,28 +127,24 @@ export interface Content {
     /** Link from the hero to the 3D page. */
     explore3d: string;
   };
+  /** The 3D island page (/lab/). */
   lab: {
+    /** Browser-tab title. */
     title: string;
-    intro: string;
-    searchLabel: string;
-    searchPlaceholder: string;
-    suggestions: string[];
-    results: string;
-    noResults: string;
-    hintDesktop: string;
-    hintMobile: string;
+    kicker: string;
+    heroTitle: string;
+    heroSub: string;
+    startTour: string;
+    list: string;
     classic: string;
-    loading: string;
-    note: string;
-    reset: string;
-    zoomIn: string;
-    zoomOut: string;
-    close: string;
-    kinds: Record<'project' | 'experience' | 'education' | 'skill', string>;
-    usedIn: string;
-    skillsUsed: string;
-    projects: string;
-    coursework: string;
-    legend: string;
+    island: string;
+    /** Short island names by project id, plus "home" and "contact". */
+    islands: Record<string, string>;
+    contactTitle: string;
+    contactText: string;
+    email: string;
+    backToStart: string;
+    noWebgl: string;
+    tourNav: string;
   };
 }
