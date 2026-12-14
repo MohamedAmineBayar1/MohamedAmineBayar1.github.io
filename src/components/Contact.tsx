@@ -28,7 +28,7 @@ export default function Contact({ onOpenResume }: { onOpenResume: () => void }) 
     <section id="contact" className="bg-ink dark:bg-surface px-5 py-24 text-white md:px-8 md:py-32">
       <div className="mx-auto max-w-6xl">
         <Reveal>
-          <p className="mb-6 font-mono text-xs uppercase tracking-[0.18em] text-lime">05 / Contact</p>
+          <p className="mb-6 font-mono text-xs uppercase tracking-[0.18em] text-lime">06 / Contact</p>
           <h2 className="max-w-4xl text-5xl font-bold leading-[0.95] tracking-[-0.035em] md:text-7xl">
             Need an AI engineering intern from {AVAILABILITY.start}?
           </h2>

@@ -3,10 +3,10 @@ import { Reveal, SectionHeader, Tag } from './ui';
 
 export default function Skills() {
   return (
-    <section id="skills" className="bg-surface px-5 py-24 md:px-8 md:py-32">
+    <section id="skills" className="bg-paper px-5 py-24 md:px-8 md:py-32">
       <div className="mx-auto max-w-6xl">
         <SectionHeader
-          index="04"
+          index="05"
           eyebrow="Toolkit"
           title="Skills & education"
           intro={
@@ -39,12 +39,12 @@ export default function Skills() {
         <div id="education" className="mt-20 grid scroll-mt-24 gap-6 md:grid-cols-2">
           {EDUCATION_LIST.map((e, i) => (
             <Reveal key={e.institution} delay={i * 0.08}>
-              <article className="h-full rounded-3xl bg-paper p-7 ring-1 ring-line md:p-8">
+              <article className="h-full rounded-3xl bg-surface p-7 ring-1 ring-line md:p-8">
                 <div className="mb-6 flex items-center justify-between gap-4">
                   <span className="font-mono text-sm">{e.period}</span>
                   <span
                     className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                      i === 0 ? 'bg-lime text-ink' : 'bg-surface text-muted ring-1 ring-line'
+                      i === 0 ? 'bg-lime text-ink' : 'bg-paper text-muted ring-1 ring-line'
                     }`}
                   >
                     {e.status}

@@ -4,10 +4,10 @@ import { Reveal, SectionHeader } from './ui';
 
 export default function Experience() {
   return (
-    <section id="experience" className="px-5 py-24 md:px-8 md:py-32">
+    <section id="experience" className="bg-surface px-5 py-24 md:px-8 md:py-32">
       <div className="mx-auto max-w-6xl">
         <SectionHeader
-          index="03"
+          index="04"
           eyebrow="Experience"
           title="Where I've worked"
           intro="Four internships: two in AI engineering, two shipping business software to real users."

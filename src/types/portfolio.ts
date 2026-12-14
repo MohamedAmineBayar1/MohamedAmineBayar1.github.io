@@ -20,6 +20,8 @@ export interface Project {
   flow?: string[];
   stack: string[];
   featured?: boolean;
+  /** Small label such as "Personal project" or "Just for fun". */
+  badge?: string;
   /** GitHub repo, demo video, write-up… Rendered only when present. */
   links?: Link[];
 }

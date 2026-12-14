@@ -21,8 +21,7 @@ export const PERSONAL_INFO = {
   email: 'mohamedamine.bayar@outlook.com',
   linkedin: 'linkedin.com/in/amine-bayar',
   linkedinUrl: 'https://www.linkedin.com/in/amine-bayar',
-  // Add your GitHub profile URL here to show it in the hero and contact sections.
-  githubUrl: '',
+  githubUrl: 'https://github.com/MohamedAmineBayar1',
   resumePdfPath: '/assets/aistudio/Mohamed_Amine_Bayar_resume2__2__9de176c5.pdf',
   avatarSrc: '/assets/anime_user_avatar_transparent.png',
 };
@@ -150,6 +149,71 @@ export const PROJECTS: Project[] = [
   },
 ];
 
+const GH = 'https://github.com/MohamedAmineBayar1';
+
+// Projects built on my own time.
+export const PERSONAL_PROJECTS: Project[] = [
+  {
+    id: 'clinical-trial-matcher',
+    title: 'Clinical Trial Matcher',
+    context: 'Personal project',
+    year: '2026',
+    featured: true,
+    summary:
+      'Matches a patient description to ClinicalTrials.gov studies and judges every inclusion and exclusion criterion as met, not met or unknown. Each decision is backed by a quote checked word for word against the patient text.',
+    highlights: [
+      'Retrieval with BM25 plus hard filters (age, sex, trial status), with dense embeddings in pgvector and Reciprocal Rank Fusion implemented alongside.',
+      'A LangGraph agent evaluates the criteria, verifies every evidence quote verbatim and retries failed ones. It removed all invented quotes (2.7% of single-shot verdicts) for about 6% more LLM calls.',
+      'Evaluated on the TREC 2021 Clinical Trials track so every layer is justified by a measured gain. Versioned prompts, cached calls, cost dry-runs and call budgets keep runs reproducible and cheap.',
+      'Built as decision support on synthetic data only, with a PHI guard on the input.',
+    ],
+    metrics: [
+      { value: '100%', label: 'evidence quotes verified verbatim' },
+      { value: '0.553', label: 'nDCG@10 after re-ranking' },
+      { value: '8,930', label: 'trials in the eval corpus' },
+    ],
+    flow: ['Patient description', 'PHI guard + normalizer', 'BM25 + hard filters', 'LangGraph criterion matcher', 'Verified, ranked trials'],
+    stack: ['Python', 'LangGraph', 'FastAPI', 'Streamlit', 'Postgres + pgvector', 'BM25', 'Gemini', 'Docker', 'GitHub Actions'],
+    links: [{ label: 'View on GitHub', href: `${GH}/clinical-trial-matcher` }],
+  },
+  {
+    id: 'footage-finder',
+    title: 'Footage Finder',
+    context: 'Personal project',
+    year: '2026',
+    summary:
+      'A local web app that turns a video script into a finished stock-footage video. An LLM splits the script into scenes, the app finds licensed clips for each one, and FFmpeg renders the MP4 with captions.',
+    highlights: [
+      'LLM scene splitting and optional vision-model ranking of clip thumbnails, with daily call caps to stay on free tiers.',
+      'Searches Pixabay, Wikimedia Commons and the Internet Archive, tracks the licence of every clip and writes the credits files.',
+      'Browser timeline editor with trimming, captions and voiceover waveform. Renders follow YouTube upload specs and are checked back with ffprobe.',
+    ],
+    metrics: [{ value: 'Script → MP4', label: 'end to end, on your machine' }],
+    stack: ['Python', 'FastAPI', 'LLMs', 'FFmpeg', 'JavaScript'],
+    links: [{ label: 'View on GitHub', href: `${GH}/footage-finder` }],
+  },
+  {
+    id: 'episodle',
+    title: 'Episodle',
+    context: 'Side project',
+    year: '2026',
+    badge: 'Just for fun',
+    summary:
+      'A daily TV-show guessing game. Everyone gets the same mystery episode each day and has 6 tries to name the show from its screenshots.',
+    highlights: [
+      'A seeded daily puzzle gives everyone the same game without a database.',
+      'About 250 curated shows from the TMDb API, called server-side only. Streaks, stats, an archive and a spoiler-free share grid.',
+      'Live on Cloudflare Pages through OpenNext.',
+    ],
+    metrics: [{ value: '~250', label: 'curated TV shows' }],
+    stack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Cloudflare'],
+    links: [
+      { label: 'Play it', href: 'https://episodle.me' },
+      { label: 'GitHub', href: `${GH}/episodle` },
+    ],
+  },
+];
+
 export const EXPERIENCES: ExperienceItem[] = [
   {
     id: 'exp-esprit-2026',
@@ -204,7 +268,7 @@ export const EXPERIENCES: ExperienceItem[] = [
 export const SKILL_CATEGORIES: SkillCategory[] = [
   {
     title: 'AI & LLM systems',
-    skills: ['LangGraph', 'LangChain', 'Multi-agent LLMs', 'RAG', 'FAISS', 'TensorFlow / Keras', 'Computer vision', 'SHAP', 'Grad-CAM', 'Scikit-learn'],
+    skills: ['LangGraph', 'LangChain', 'Multi-agent LLMs', 'RAG', 'FAISS', 'pgvector', 'Hybrid retrieval (BM25)', 'LLM evaluation', 'TensorFlow / Keras', 'Computer vision', 'SHAP', 'Grad-CAM', 'Scikit-learn'],
   },
   {
     title: 'MLOps & deployment',
@@ -216,7 +280,7 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
   },
   {
     title: 'Data & apps',
-    skills: ['Pandas', 'Streamlit', 'ReportLab', 'Spring Boot', 'Angular', 'Symfony', 'REST APIs'],
+    skills: ['FastAPI', 'Streamlit', 'Pandas', 'Next.js', 'TypeScript', 'FFmpeg', 'Spring Boot', 'Angular', 'Symfony', 'REST APIs'],
   },
   {
     title: 'Databases',
@@ -229,7 +293,7 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
 ];
 
 /** Skills highlighted in blue: the ones a recruiter for an AI role should notice first. */
-export const CORE_SKILLS = new Set(['LangGraph', 'LangChain', 'Multi-agent LLMs', 'RAG', 'FAISS', 'TensorFlow / Keras', 'Python', 'Docker', 'MLflow']);
+export const CORE_SKILLS = new Set(['LangGraph', 'LangChain', 'Multi-agent LLMs', 'RAG', 'FAISS', 'pgvector', 'FastAPI', 'TensorFlow / Keras', 'Python', 'Docker', 'MLflow']);
 
 export const EDUCATION_LIST: EducationItem[] = [
   {

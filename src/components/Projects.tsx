@@ -1,49 +1,60 @@
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { PROJECTS } from '../data/portfolioData';
+import { ArrowRight, ArrowUpRight, Github, Play } from 'lucide-react';
+import type { ReactNode } from 'react';
 import type { Project } from '../types/portfolio';
 import { Reveal, SectionHeader, Tag } from './ui';
 
-export default function Projects() {
-  const featured = PROJECTS.filter((p) => p.featured);
-  const others = PROJECTS.filter((p) => !p.featured);
+interface ProjectSectionProps {
+  id: string;
+  index: string;
+  eyebrow: string;
+  title: ReactNode;
+  intro: ReactNode;
+  projects: Project[];
+  /** Label shown on featured cards, e.g. "Case" → "Case 01". */
+  featuredLabel: string;
+  tone: 'paper' | 'surface';
+}
+
+export default function ProjectSection({ id, index, eyebrow, title, intro, projects, featuredLabel, tone }: ProjectSectionProps) {
+  const featured = projects.filter((p) => p.featured);
+  const others = projects.filter((p) => !p.featured);
+  // Cards take the opposite tone of their section so they always stand out.
+  const card = tone === 'surface' ? 'bg-paper' : 'bg-surface';
 
   return (
-    <section id="projects" className="bg-surface px-5 py-24 md:px-8 md:py-32">
+    <section id={id} className={`${tone === 'surface' ? 'bg-surface' : 'bg-paper'} px-5 py-24 md:px-8 md:py-32`}>
       <div className="mx-auto max-w-6xl">
-        <SectionHeader
-          index="02"
-          eyebrow="Selected work"
-          title="Projects"
-          intro="Systems I designed and built during internships, from multi-agent LLMs to explainable vision models, each with the numbers it was judged on."
-        />
+        <SectionHeader index={index} eyebrow={eyebrow} title={title} intro={intro} />
 
         <div className="space-y-6">
           {featured.map((p, i) => (
             <Reveal key={p.id}>
-              <FeaturedCard project={p} index={i + 1} />
+              <FeaturedCard project={p} label={featured.length > 1 ? `${featuredLabel} ${String(i + 1).padStart(2, '0')}` : featuredLabel} card={card} />
             </Reveal>
           ))}
         </div>
 
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
-          {others.map((p, i) => (
-            <Reveal key={p.id} delay={(i % 2) * 0.08}>
-              <SmallCard project={p} />
-            </Reveal>
-          ))}
-        </div>
+        {others.length > 0 && (
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            {others.map((p, i) => (
+              <Reveal key={p.id} delay={(i % 2) * 0.08}>
+                <SmallCard project={p} card={card} />
+              </Reveal>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
 }
 
-function FeaturedCard({ project: p, index }: { project: Project; index: number }) {
+function FeaturedCard({ project: p, label, card }: { project: Project; label: string; card: string }) {
   return (
-    <article id={p.id} className="scroll-mt-24 overflow-hidden rounded-3xl bg-paper ring-1 ring-line">
+    <article id={p.id} className={`scroll-mt-24 overflow-hidden rounded-3xl ${card} ring-1 ring-line`}>
       <div className="grid lg:grid-cols-12">
         <div className="p-7 md:p-10 lg:col-span-7">
           <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs uppercase tracking-wider text-muted">
-            <span className="text-cobalt">Case {String(index).padStart(2, '0')}</span>
+            <span className="text-cobalt">{p.badge ?? label}</span>
             <span aria-hidden>·</span>
             <span>{p.context}</span>
             <span aria-hidden>·</span>
@@ -113,16 +124,19 @@ function Flow({ steps }: { steps: string[] }) {
   );
 }
 
-function SmallCard({ project: p }: { project: Project }) {
+function SmallCard({ project: p, card }: { project: Project; card: string }) {
   return (
     <article
       id={p.id}
-      className="flex h-full scroll-mt-24 flex-col rounded-3xl bg-paper p-7 ring-1 ring-line transition hover:ring-cobalt/40 md:p-8"
+      className={`flex h-full scroll-mt-24 flex-col rounded-3xl ${card} p-7 ring-1 ring-line transition hover:ring-cobalt/40 md:p-8`}
     >
       <div className="mb-4 flex items-start justify-between gap-4">
         <p className="font-mono text-xs uppercase tracking-wider text-muted">
           {p.context} · {p.year}
         </p>
+        {p.badge && (
+          <span className="flex-none rounded-full bg-lime px-3 py-1 text-xs font-semibold text-ink">{p.badge}</span>
+        )}
       </div>
       <h3 className="text-2xl font-bold leading-tight tracking-[-0.02em]">{p.title}</h3>
       <p className="mt-3 leading-relaxed text-fg/75">{p.summary}</p>
@@ -153,18 +167,26 @@ function SmallCard({ project: p }: { project: Project }) {
 function ProjectLinks({ project }: { project: Project }) {
   if (!project.links?.length) return null;
   return (
-    <div className="mt-6 flex flex-wrap gap-4">
-      {project.links.map((l) => (
-        <a
-          key={l.href}
-          href={l.href}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1 font-semibold text-cobalt underline-offset-4 hover:underline"
-        >
-          {l.label} <ArrowUpRight className="h-4 w-4" />
-        </a>
-      ))}
+    <div className="mt-6 flex flex-wrap gap-3">
+      {project.links.map((l, i) => {
+        const Icon = l.href.includes('github.com') ? Github : l.label.toLowerCase().includes('play') ? Play : ArrowUpRight;
+        return (
+          <a
+            key={l.href}
+            href={l.href}
+            target="_blank"
+            rel="noreferrer"
+            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
+              i === 0
+                ? 'bg-fg text-paper hover:bg-cobalt hover:text-white'
+                : 'ring-1 ring-line hover:ring-cobalt hover:text-cobalt'
+            }`}
+          >
+            <Icon className="h-4 w-4" />
+            {l.label}
+          </a>
+        );
+      })}
     </div>
   );
 }

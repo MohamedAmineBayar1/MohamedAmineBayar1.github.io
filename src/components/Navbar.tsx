@@ -6,6 +6,7 @@ import { useTheme } from '../useTheme';
 const NAV_LINKS = [
   { id: 'about', label: 'About' },
   { id: 'projects', label: 'Projects' },
+  { id: 'personal', label: 'Personal' },
   { id: 'experience', label: 'Experience' },
   { id: 'skills', label: 'Skills' },
   { id: 'contact', label: 'Contact' },
