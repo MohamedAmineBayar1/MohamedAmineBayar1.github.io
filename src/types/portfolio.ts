@@ -124,27 +124,5 @@ export interface Content {
     };
     footer: { credit: string; backToTop: string };
     resumeModal: { subtitle: string; download: string; open: string; close: string };
-    /** Link from the hero to the 3D page. */
-    explore3d: string;
-  };
-  /** The 3D island page (/lab/). */
-  lab: {
-    /** Browser-tab title. */
-    title: string;
-    kicker: string;
-    heroTitle: string;
-    heroSub: string;
-    startTour: string;
-    list: string;
-    classic: string;
-    island: string;
-    /** Short island names by project id, plus "home" and "contact". */
-    islands: Record<string, string>;
-    contactTitle: string;
-    contactText: string;
-    email: string;
-    backToStart: string;
-    noWebgl: string;
-    tourNav: string;
   };
 }

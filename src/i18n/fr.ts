@@ -320,38 +320,8 @@ const fr: Content = {
     },
     footer: { credit: 'Conçu et développé par moi.', backToTop: 'Retour en haut' },
     resumeModal: { subtitle: 'CV · PDF (en anglais)', download: 'Télécharger', open: 'Ouvrir', close: 'Fermer le CV' },
-    explore3d: 'Explorer mon CV en 3D',
   },
 
-  lab: {
-    title: "L'archipel d'Amine",
-    kicker: 'Mohamed Amine Bayar · élève ingénieur en IA',
-    heroTitle: "L'archipel d'Amine.",
-    heroSub: 'Neuf projets d’IA, neuf îles. Faites défiler et la caméra navigue de l’une à l’autre.',
-    startTour: 'Défilez pour la visite',
-    list: 'Tous les projets en liste',
-    classic: 'Vue classique',
-    island: 'Île',
-    islands: {
-      home: 'Port d’attache',
-      'triage-agents': 'Agents de triage',
-      'clinical-trial-matcher': 'Trial Matcher',
-      'footage-finder': 'Footage Finder',
-      'xai-defects': 'Détection de défauts',
-      'eurocode-rag': 'RAG Eurocode',
-      'report-automation': 'Rapports automatisés',
-      episodle: 'Episodle',
-      'odoo-maintenance': 'Maintenance Odoo',
-      'medis-portal': 'Portail Medis',
-      contact: 'Le phare',
-    },
-    contactTitle: 'Dernière escale\u00a0: le phare.',
-    contactText: 'Je cherche un stage de fin d’études de 6 mois en ingénierie IA. Si l’une de ces îles vous a plu, parlons-en.',
-    email: 'M’écrire',
-    backToStart: 'Revenir au début',
-    noWebgl: 'Votre navigateur ne peut pas afficher le monde 3D. Le site classique contient tout.',
-    tourNav: 'Escales de la visite',
-  },
 };
 
 export default fr;

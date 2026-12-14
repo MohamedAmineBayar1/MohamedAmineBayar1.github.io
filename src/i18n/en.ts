@@ -319,38 +319,8 @@ const en: Content = {
     },
     footer: { credit: 'Designed and built by me.', backToTop: 'Back to top' },
     resumeModal: { subtitle: 'Résumé · PDF', download: 'Download', open: 'Open', close: 'Close résumé' },
-    explore3d: 'Explore my CV in 3D',
   },
 
-  lab: {
-    title: "Amine's archipelago",
-    kicker: 'Mohamed Amine Bayar · AI Engineering student',
-    heroTitle: "Amine's archipelago.",
-    heroSub: 'Nine AI projects, nine islands. Scroll and the camera sails from one to the next.',
-    startTour: 'Scroll for the tour',
-    list: 'All projects as a list',
-    classic: 'Classic view',
-    island: 'Island',
-    islands: {
-      home: 'Home port',
-      'triage-agents': 'Triage agents',
-      'clinical-trial-matcher': 'Trial Matcher',
-      'footage-finder': 'Footage Finder',
-      'xai-defects': 'Defect detection',
-      'eurocode-rag': 'Eurocode RAG',
-      'report-automation': 'Report automation',
-      episodle: 'Episodle',
-      'odoo-maintenance': 'Odoo maintenance',
-      'medis-portal': 'Medis portal',
-      contact: 'Lighthouse',
-    },
-    contactTitle: 'Last stop: the lighthouse.',
-    contactText: 'I am looking for a 6-month end-of-studies internship in AI engineering. If one of these islands caught your eye, let’s talk.',
-    email: 'Email me',
-    backToStart: 'Back to the start',
-    noWebgl: 'Your browser can’t show the 3D world. The classic site has everything.',
-    tourNav: 'Tour stops',
-  },
 };
 
 export default en;
