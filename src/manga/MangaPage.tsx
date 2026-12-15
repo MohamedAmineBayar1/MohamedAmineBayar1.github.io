@@ -3,7 +3,6 @@ import { ArrowDown, ArrowUpRight, FileText, Github, Linkedin, Mail, MapPin, Menu
 import { CORE_SKILLS, PERSONAL_INFO } from '../data/portfolioData';
 import { useLang, type Lang } from '../i18n';
 import { useTheme } from '../useTheme';
-import { useSiteStyle } from '../siteStyle';
 import { Reveal } from '../components/ui';
 import type { Project } from '../types/portfolio';
 
@@ -135,7 +134,6 @@ export default function MangaPage({ onOpenResume }: { onOpenResume: () => void }
 function MangaNav({ onOpenResume }: { onOpenResume: () => void }) {
   const { lang, setLang, c } = useLang();
   const { theme, toggle } = useTheme();
-  const { setStyle } = useSiteStyle();
   const [open, setOpen] = useState(false);
   const m = c.manga;
   const links = [
@@ -163,7 +161,6 @@ function MangaNav({ onOpenResume }: { onOpenResume: () => void }) {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <StyleSwitch current="manga" onPick={setStyle} labels={m} />
           <div role="group" aria-label={c.ui.language} className="flex h-9 items-center border-2 border-fg">
             {(['en', 'fr'] as Lang[]).map((l) => (
               <button
@@ -225,41 +222,6 @@ function MangaNav({ onOpenResume }: { onOpenResume: () => void }) {
         </div>
       )}
     </header>
-  );
-}
-
-/** Classic / Manga switch, shared with the classic navbar. */
-export function StyleSwitch({
-  current,
-  onPick,
-  labels,
-  tone = 'manga',
-}: {
-  current: 'classic' | 'manga';
-  onPick: (s: 'classic' | 'manga') => void;
-  labels: { classic: string; manga: string; styleLabel: string };
-  tone?: 'manga' | 'light' | 'onBlue';
-}) {
-  const wrap =
-    tone === 'manga' ? 'border-2 border-fg' : tone === 'light' ? 'rounded-full ring-1 ring-line p-0.5' : 'rounded-full ring-1 ring-white/30 p-0.5';
-  const on =
-    tone === 'manga' ? 'bg-manga text-white' : tone === 'light' ? 'rounded-full bg-fg text-paper' : 'rounded-full bg-white text-cobalt-deep';
-  const off = tone === 'onBlue' ? 'text-white/75 hover:text-white' : 'opacity-70 hover:opacity-100';
-  const font = tone === 'manga' ? 'font-manga text-base tracking-wide' : 'text-xs font-semibold';
-  return (
-    <div role="group" aria-label={labels.styleLabel} className={`flex h-9 items-center ${wrap}`}>
-      {(['classic', 'manga'] as const).map((s) => (
-        <button
-          key={s}
-          type="button"
-          onClick={() => s !== current && onPick(s)}
-          aria-pressed={current === s}
-          className={`h-full px-2.5 transition-colors cursor-pointer ${font} ${current === s ? on : off}`}
-        >
-          {labels[s]}
-        </button>
-      ))}
-    </div>
   );
 }
 

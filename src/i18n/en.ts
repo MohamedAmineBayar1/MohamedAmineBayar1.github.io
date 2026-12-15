@@ -322,9 +322,6 @@ const en: Content = {
   },
 
   manga: {
-    styleLabel: 'Site style',
-    classic: 'Classic',
-    manga: 'Manga',
     vol: 'Vol. 01',
     role: 'AI Engineer',
     bubble: 'Looking for a 6-month PFE internship!',

@@ -323,9 +323,6 @@ const fr: Content = {
   },
 
   manga: {
-    styleLabel: 'Style du site',
-    classic: 'Classique',
-    manga: 'Manga',
     vol: 'Tome 01',
     role: 'Ingénieur IA',
     bubble: 'Je cherche un stage PFE de 6 mois\u00a0!',

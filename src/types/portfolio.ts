@@ -127,9 +127,6 @@ export interface Content {
   };
   /** The manga version of the site. */
   manga: {
-    styleLabel: string;
-    classic: string;
-    manga: string;
     vol: string;
     role: string;
     bubble: string;
