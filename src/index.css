@@ -4,6 +4,7 @@
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-manga: "Bangers", "Impact", ui-sans-serif, sans-serif;
 
   /* Theme-aware tokens: values flip under .dark (see below). */
   --color-paper: #f6f5f1; /* page background */
@@ -19,6 +20,8 @@
   --color-ink: #0e1014; /* dark surfaces, text on lime */
   --color-cobalt-deep: #0340c4;
   --color-lime: #c6ff3d;
+  --color-manga: #ef3b2d; /* manga accent red */
+  --color-sticker: #ffd400;
 }
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -64,12 +67,14 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-h1,
-h2,
-h3 {
-  font-family: var(--font-display);
-  font-optical-sizing: auto;
-  text-wrap: balance;
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    text-wrap: balance;
+  }
 }
 
 p {
@@ -94,4 +99,59 @@ p {
     linear-gradient(to bottom, rgb(255 255 255 / 0.07) 1px, transparent 1px);
   background-size: 56px 56px;
   mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black 40%, transparent 100%);
+}
+
+/* ---------- Manga version ---------- */
+.halftone {
+  background-image: radial-gradient(currentColor 1.1px, transparent 1.4px);
+  background-size: 9px 9px;
+}
+.speedlines {
+  background: repeating-conic-gradient(from 0deg at 50% 45%, currentColor 0deg 1.1deg, transparent 1.1deg 6.5deg);
+  -webkit-mask-image: radial-gradient(circle at 50% 45%, transparent 26%, #000 72%);
+  mask-image: radial-gradient(circle at 50% 45%, transparent 26%, #000 72%);
+}
+.ink {
+  border: 3px solid var(--color-fg);
+  box-shadow: 6px 6px 0 var(--color-fg);
+}
+.ink-sm {
+  border: 2px solid var(--color-fg);
+  box-shadow: 3px 3px 0 var(--color-fg);
+}
+.ink-press {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.ink-press:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 var(--color-fg);
+}
+.ink-sm.ink-press:hover {
+  box-shadow: 5px 5px 0 var(--color-fg);
+}
+.bubble {
+  position: relative;
+  border: 3px solid var(--color-fg);
+  border-radius: 2rem;
+  background: var(--color-surface);
+}
+.bubble::after,
+.bubble::before {
+  content: "";
+  position: absolute;
+  left: 2.2rem;
+  width: 0;
+  height: 0;
+  border-style: solid;
+}
+.bubble::before {
+  bottom: -20px;
+  border-width: 20px 14px 0 0;
+  border-color: var(--color-fg) transparent transparent transparent;
+}
+.bubble::after {
+  bottom: -14px;
+  left: calc(2.2rem + 3px);
+  border-width: 14px 9px 0 0;
+  border-color: var(--color-surface) transparent transparent transparent;
 }

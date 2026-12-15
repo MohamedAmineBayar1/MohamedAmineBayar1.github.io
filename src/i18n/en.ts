@@ -321,6 +321,31 @@ const en: Content = {
     resumeModal: { subtitle: 'Résumé · PDF', download: 'Download', open: 'Open', close: 'Close résumé' },
   },
 
+  manga: {
+    styleLabel: 'Site style',
+    classic: 'Classic',
+    manga: 'Manga',
+    vol: 'Vol. 01',
+    role: 'AI Engineer',
+    bubble: 'Looking for a 6-month PFE internship!',
+    cta: 'Read the chapters',
+    chapter: 'Chapter',
+    chapters: { projects: 'Missions', personal: 'Side quests', journey: 'Journey', skills: 'Abilities', contact: 'Final chapter' },
+    taglines: {
+      'triage-agents': 'AI agents that route ER patients in real time.',
+      'xai-defects': 'Finds cracks in concrete and shows why.',
+      'eurocode-rag': 'Ask the Eurocodes, get grounded answers.',
+      'report-automation': 'Inspection reports that write themselves.',
+      'odoo-maintenance': 'Maintenance planning inside Odoo ERP.',
+      'medis-portal': 'Staff and task tracking for 40 people.',
+      'clinical-trial-matcher': 'Matches patients to clinical trials, with proof.',
+      'footage-finder': 'From script to stock-footage video.',
+      episodle: 'Guess the TV show from 6 screenshots.',
+    },
+    training: 'Training arc',
+    contactTitle: 'Let’s build something together!',
+    end: 'To be continued…',
+  },
 };
 
 export default en;

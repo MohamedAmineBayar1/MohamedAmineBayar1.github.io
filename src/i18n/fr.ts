@@ -322,6 +322,31 @@ const fr: Content = {
     resumeModal: { subtitle: 'CV · PDF (en anglais)', download: 'Télécharger', open: 'Ouvrir', close: 'Fermer le CV' },
   },
 
+  manga: {
+    styleLabel: 'Style du site',
+    classic: 'Classique',
+    manga: 'Manga',
+    vol: 'Tome 01',
+    role: 'Ingénieur IA',
+    bubble: 'Je cherche un stage PFE de 6 mois\u00a0!',
+    cta: 'Lire les chapitres',
+    chapter: 'Chapitre',
+    chapters: { projects: 'Missions', personal: 'Quêtes annexes', journey: 'Parcours', skills: 'Pouvoirs', contact: 'Dernier chapitre' },
+    taglines: {
+      'triage-agents': 'Des agents IA qui orientent les patients des urgences.',
+      'xai-defects': 'Repère les fissures du béton et explique pourquoi.',
+      'eurocode-rag': 'Interrogez les Eurocodes, obtenez des réponses sourcées.',
+      'report-automation': 'Des rapports d’inspection qui s’écrivent seuls.',
+      'odoo-maintenance': 'La planification de maintenance dans Odoo.',
+      'medis-portal': 'Suivi du personnel et des tâches pour 40 personnes.',
+      'clinical-trial-matcher': 'Trouve les essais cliniques d’un patient, preuves à l’appui.',
+      'footage-finder': 'Du script à la vidéo d’images d’archives.',
+      episodle: 'Devinez la série en 6 captures d’écran.',
+    },
+    training: 'Arc d’entraînement',
+    contactTitle: 'Construisons quelque chose ensemble\u00a0!',
+    end: 'À suivre…',
+  },
 };
 
 export default fr;

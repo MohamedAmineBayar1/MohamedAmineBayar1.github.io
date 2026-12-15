@@ -10,11 +10,15 @@ import Contact from './components/Contact';
 import Footer from './components/Footer';
 import ResumeModal from './components/ResumeModal';
 import { LangProvider, useContent } from './i18n';
+import { SiteStyleProvider, useSiteStyle } from './siteStyle';
+import MangaPage from './manga/MangaPage';
 
 export default function App() {
   return (
     <LangProvider>
-      <Page />
+      <SiteStyleProvider>
+        <Page />
+      </SiteStyleProvider>
     </LangProvider>
   );
 }
@@ -24,6 +28,15 @@ function Page() {
   const [resumeOpen, setResumeOpen] = useState(false);
   const openResume = useCallback(() => setResumeOpen(true), []);
   const closeResume = useCallback(() => setResumeOpen(false), []);
+  const { style } = useSiteStyle();
+
+  if (style === 'manga')
+    return (
+      <MotionConfig reducedMotion="user">
+        <MangaPage onOpenResume={openResume} />
+        <ResumeModal isOpen={resumeOpen} onClose={closeResume} />
+      </MotionConfig>
+    );
 
   return (
     <MotionConfig reducedMotion="user">

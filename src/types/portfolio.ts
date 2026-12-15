@@ -125,4 +125,21 @@ export interface Content {
     footer: { credit: string; backToTop: string };
     resumeModal: { subtitle: string; download: string; open: string; close: string };
   };
+  /** The manga version of the site. */
+  manga: {
+    styleLabel: string;
+    classic: string;
+    manga: string;
+    vol: string;
+    role: string;
+    bubble: string;
+    cta: string;
+    chapter: string;
+    chapters: Record<'projects' | 'personal' | 'journey' | 'skills' | 'contact', string>;
+    /** One short line per project id. */
+    taglines: Record<string, string>;
+    training: string;
+    contactTitle: string;
+    end: string;
+  };
 }

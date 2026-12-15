@@ -3,6 +3,8 @@ import { FileText, Menu, Moon, Sun, X } from 'lucide-react';
 import { PERSONAL_INFO } from '../data/portfolioData';
 import { useTheme } from '../useTheme';
 import { useLang, type Lang } from '../i18n';
+import { useSiteStyle } from '../siteStyle';
+import { StyleSwitch } from '../manga/MangaPage';
 
 const NAV_IDS = ['about', 'projects', 'personal', 'experience', 'skills', 'contact'] as const;
 
@@ -13,6 +15,7 @@ export default function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
   const { theme, toggle } = useTheme();
   const { lang, setLang, c } = useLang();
   const t = c.ui;
+  const { setStyle } = useSiteStyle();
 
   useEffect(() => {
     const onScroll = () => {
@@ -50,7 +53,7 @@ export default function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 md:px-8">
         <a href="#top" className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight">
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-lime text-ink text-sm font-extrabold">AB</span>
-          {PERSONAL_INFO.shortName}
+          <span className="hidden min-[440px]:inline">{PERSONAL_INFO.shortName}</span>
         </a>
 
         <nav className="hidden lg:flex items-center gap-1" aria-label="Main">
@@ -74,6 +77,7 @@ export default function Navbar({ onOpenResume }: { onOpenResume: () => void }) {
         </nav>
 
         <div className="flex items-center gap-2">
+          <StyleSwitch current="classic" onPick={setStyle} labels={c.manga} tone={light ? 'light' : 'onBlue'} />
           <div
             role="group"
             aria-label={t.language}
