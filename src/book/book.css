@@ -23,6 +23,216 @@
   outline-offset: 3px;
 }
 
+/* ---------- Book shell ---------- */
+/* Scroll drives the pages: the site's smooth anchor scrolling would fight it. */
+html:has(.book) {
+  scroll-behavior: auto;
+  scroll-padding-top: 0;
+  overscroll-behavior-x: none;
+}
+/* One screen per turn. On phones svh keeps the steps still while the address bar moves. */
+.mb-track {
+  height: calc(var(--turns) * 100vh + 100vh);
+  height: calc(var(--turns) * 100svh + 100lvh);
+}
+.mb-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  box-sizing: border-box;
+  overflow: clip;
+  padding: 14px 16px 92px;
+  touch-action: pan-y pinch-zoom;
+}
+.mb-fit {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+.mb-book {
+  --page-w: min(100cqw, 100cqh * 560 / 792);
+  position: relative;
+  flex: none;
+  width: var(--page-w);
+  height: calc(var(--page-w) * 792 / 560);
+  perspective: 2000px;
+}
+.mb-book.mb-spread {
+  --page-w: min(50cqw, 100cqh * 560 / 792);
+  width: calc(var(--page-w) * 2);
+}
+.mb-slot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--page-w);
+  height: 100%;
+  backface-visibility: hidden;
+}
+.mb-slot[data-side="right"] {
+  left: var(--page-w);
+}
+/* Left pages stack their edges outwards, and both sides fall into the spine. */
+.mb-slot[data-side="left"] .book-paper {
+  box-shadow: inset 12px 0 12px -13px var(--ink), inset -26px 0 22px -20px rgb(17 17 17 / 0.45), -8px 8px 0 -4px var(--paper), -9px 9px 0 -4px var(--ink);
+}
+.mb-slot[data-side="right"] .book-paper {
+  box-shadow: inset -12px 0 12px -13px var(--ink), inset 26px 0 22px -20px rgb(17 17 17 / 0.45), 8px 8px 0 -4px var(--paper), 9px 9px 0 -4px var(--ink);
+}
+.mb-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to right, rgb(17 17 17 / 0.42), rgb(17 17 17 / 0.06) 24%, transparent 55%, rgb(17 17 17 / 0.2));
+}
+.mb-slot[data-side="left"] .mb-shade {
+  transform: scaleX(-1);
+}
+
+/* ---------- Control bar ---------- */
+.mb-controls {
+  position: fixed;
+  right: 0;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  font-family: "Patrick Hand", cursive;
+}
+.mb-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px 11px;
+  pointer-events: auto;
+}
+.mb-controls .mp-btn {
+  height: 40px;
+  padding-block: 2px 0;
+  font-size: 20px;
+}
+.mb-controls .mb-arrow {
+  display: flex;
+  width: 46px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.mb-arrow svg {
+  width: 28px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mb-controls .mp-btn[aria-disabled="true"] {
+  border-style: dashed;
+  box-shadow: none;
+  transform: none;
+  opacity: 0.45;
+  cursor: default;
+}
+.mb-count {
+  min-width: 128px;
+  font-size: 19px;
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+}
+.mb-lang {
+  display: flex;
+  gap: 2px;
+}
+.mb-lang button {
+  border: 2px solid transparent;
+  border-radius: 12px 5px 11px 4px / 5px 11px 4px 12px;
+  padding: 1px 6px 0;
+  font-family: "Bangers", cursive;
+  font-size: 19px;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+.mb-lang button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+@media (max-width: 480px) {
+  .mb-bar {
+    gap: 6px;
+    padding: 9px 10px 10px;
+  }
+  .mb-controls .mp-btn {
+    padding-inline: 10px;
+    font-size: 18px;
+  }
+  .mb-controls .mb-arrow {
+    width: 40px;
+    padding: 0;
+  }
+  .mb-count {
+    min-width: 92px;
+    font-size: 16px;
+  }
+  .mb-lang button {
+    padding-inline: 4px;
+  }
+}
+
+/* ---------- The shared popups, redrawn for the book (their markup belongs to the main site) ---------- */
+.book [role="dialog"] {
+  background: rgb(17 17 17 / 0.72);
+  font-family: "Patrick Hand", cursive;
+}
+.book [role="dialog"] > div {
+  border: 3px solid var(--ink);
+  border-radius: 16px 6px 18px 5px / 5px 18px 6px 16px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 7px 7px 0 var(--ink);
+}
+.book [role="dialog"] :is(h2, .font-display) {
+  font-family: "Bangers", cursive;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+.book [role="dialog"] :is(p, a, button) {
+  font-family: "Patrick Hand", cursive;
+}
+.book [role="dialog"] :is(h2, p.font-display) {
+  font-family: "Bangers", cursive;
+}
+.book [role="dialog"] :is(a, button):not([aria-label]):not(.underline) {
+  border: 2.5px solid var(--ink);
+  border-radius: 14px 5px 16px 4px / 4px 16px 5px 14px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.book [role="dialog"] :is(a, button):not([aria-label]):is(.bg-manga, .bg-cobalt) {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 3px 3px 0 var(--paper), 4.5px 4.5px 0 var(--ink);
+}
+.book[data-variant="color"] [role="dialog"] :is(a, button):not([aria-label]):is(.bg-manga, .bg-cobalt) {
+  background: var(--accent-3);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.book [role="dialog"] .underline {
+  color: var(--ink);
+}
+.book [role="dialog"] iframe {
+  border-top: 3px solid var(--ink);
+}
+
 /* ---------- Ink kit ---------- */
 .book-paper {
   background-color: var(--paper);
@@ -34,20 +244,6 @@
 .ink-caption,
 .ink-bubble {
   font-family: "Patrick Hand", cursive;
-}
-.ink-kit {
-  max-width: 1100px;
-  margin: auto;
-  padding: 2rem;
-}
-.ink-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1.5rem;
-}
-.ink-grid .ink-panel {
-  min-height: 145px;
-  padding: 1.25rem;
 }
 .ink-panel {
   position: relative;
@@ -132,16 +328,6 @@
   transform-origin: 0 0;
   font-size: 17px;
   line-height: 1.25;
-}
-.mp-preview {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 28px;
-  padding: 24px 0;
-}
-.mp-preview .manga-page {
-  width: min(560px, calc(100vw - 24px));
 }
 .mp-sheet {
   position: absolute;
