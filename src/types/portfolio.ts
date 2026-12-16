@@ -141,4 +141,5 @@ export interface Content {
     contactTitle: string;
     end: string;
   };
+  book: { contents: string; prev: string; next: string; page: string; turnHint: string };
 }

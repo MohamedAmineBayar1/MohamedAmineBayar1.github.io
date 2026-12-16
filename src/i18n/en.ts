@@ -345,6 +345,7 @@ const en: Content = {
     contactTitle: 'Let’s build something together!',
     end: 'To be continued…',
   },
+  book: { contents: 'Contents', prev: 'Previous page', next: 'Next page', page: 'Page', turnHint: 'Turn the page' },
 };
 
 export default en;

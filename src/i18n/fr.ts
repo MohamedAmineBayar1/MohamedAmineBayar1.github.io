@@ -346,6 +346,7 @@ const fr: Content = {
     contactTitle: 'Construisons quelque chose ensemble\u00a0!',
     end: 'À suivre…',
   },
+  book: { contents: 'Sommaire', prev: 'Page précédente', next: 'Page suivante', page: 'Page', turnHint: 'Tourner la page' },
 };
 
 export default fr;
