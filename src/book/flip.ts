@@ -9,7 +9,7 @@ export function pagesForView(view: number, pageCount: number, spread: boolean): 
 export function viewForPage(page: number, spread: boolean): number { return spread ? Math.ceil(page / 2) : page; }
 export function progressToView(progress: number, views: number): { view: number; turn: number } {
   if (views <= 1) return { view: 0, turn: 0 };
-  const position = Math.min(views - 1, Math.max(0, progress)) * (views - 1);
+  const position = Math.min(1, Math.max(0, progress)) * (views - 1);
   const view = Math.floor(position);
   return view === views - 1 ? { view, turn: 0 } : { view, turn: position - view };
 }

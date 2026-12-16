@@ -17,6 +17,8 @@ describe('flip math', () => {
     expect(progressToView(0.5, 5)).toEqual({ view: 2, turn: 0 });
     expect(progressToView(1, 6)).toEqual({ view: 5, turn: 0 });
     expect(progressToView(0.1, 6).turn).toBeCloseTo(0.5);
+    expect(progressToView(1.7, 6)).toEqual({ view: 5, turn: 0 });
+    expect(progressToView(-0.3, 6)).toEqual({ view: 0, turn: 0 });
     expect(scrollTopForView(3, 6, 1000)).toBe(600);
     expect(scrollTopForView(0, 1, 1000)).toBe(0);
   });
