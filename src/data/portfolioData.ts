@@ -11,6 +11,7 @@ export const PERSONAL_INFO = {
   githubUrl: 'https://github.com/MohamedAmineBayar1',
   resumePdfPath: '/assets/aistudio/Mohamed_Amine_Bayar_resume2__2__9de176c5.pdf',
   avatarSrc: '/assets/anime_user_avatar_transparent.png',
+  avatarInkSrc: '/assets/avatar_ink.png',
 };
 
 /** Skills highlighted in blue (names in both languages). */
