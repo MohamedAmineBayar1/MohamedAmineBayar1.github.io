@@ -314,6 +314,8 @@ const en: Content = {
       write: 'Write to me',
       copy: 'Copy address',
       copied: 'Copied',
+      openInMailApp: 'Open in mail app',
+      closeModal: 'Close',
       phone: 'Phone',
       basedIn: 'Based in',
     },

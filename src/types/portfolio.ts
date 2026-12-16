@@ -119,6 +119,8 @@ export interface Content {
       write: string;
       copy: string;
       copied: string;
+      openInMailApp: string;
+      closeModal: string;
       phone: string;
       basedIn: string;
     };

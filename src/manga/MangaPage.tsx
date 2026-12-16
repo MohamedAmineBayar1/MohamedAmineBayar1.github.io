@@ -4,6 +4,7 @@ import { CORE_SKILLS, PERSONAL_INFO } from '../data/portfolioData';
 import { useLang, type Lang } from '../i18n';
 import { useTheme } from '../useTheme';
 import { Reveal } from '../components/ui';
+import EmailModal from '../components/EmailModal';
 import type { Project } from '../types/portfolio';
 
 const two = (n: number) => String(n).padStart(2, '0');
@@ -11,6 +12,7 @@ const two = (n: number) => String(n).padStart(2, '0');
 /** The manga version of the portfolio: same content, shonen-manga look, headlines only. */
 export default function MangaPage({ onOpenResume }: { onOpenResume: () => void }) {
   const { c } = useLang();
+  const [emailOpen, setEmailOpen] = useState(false);
   const m = c.manga;
 
   return (
@@ -104,9 +106,9 @@ export default function MangaPage({ onOpenResume }: { onOpenResume: () => void }
                 </p>
               </div>
               <div className="flex flex-col gap-3 sm:flex-row md:flex-col">
-                <Btn href={`mailto:${PERSONAL_INFO.email}?subject=${encodeURIComponent(c.ui.contact.mailSubject)}`} primary icon={<Mail className="h-4 w-4" />}>
-                  {c.ui.contact.write}
-                </Btn>
+                <button type="button" onClick={() => setEmailOpen(true)} className="ink-sm ink-press inline-flex items-center justify-center gap-2 px-5 py-3 font-bold bg-manga text-white cursor-pointer">
+                  <Mail className="h-4 w-4" /> {c.ui.contact.write}
+                </button>
                 <Btn href={PERSONAL_INFO.linkedinUrl} icon={<Linkedin className="h-4 w-4" />}>
                   LinkedIn
                 </Btn>
@@ -118,6 +120,8 @@ export default function MangaPage({ onOpenResume }: { onOpenResume: () => void }
           </Reveal>
         </Chapter>
       </main>
+
+      <EmailModal isOpen={emailOpen} onClose={() => setEmailOpen(false)} />
 
       <footer className="border-t-[3px] border-fg py-8 text-center">
         <p className="font-manga text-3xl tracking-wide">{m.end}</p>

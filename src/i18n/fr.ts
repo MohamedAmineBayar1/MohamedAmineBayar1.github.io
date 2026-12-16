@@ -315,6 +315,8 @@ const fr: Content = {
       write: 'M’écrire',
       copy: 'Copier l’adresse',
       copied: 'Copiée',
+      openInMailApp: 'Ouvrir dans l’application mail',
+      closeModal: 'Fermer',
       phone: 'Téléphone',
       basedIn: 'Basé à',
     },
