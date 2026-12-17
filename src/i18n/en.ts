@@ -17,8 +17,8 @@ const en: Content = {
   },
 
   heroStats: [
-    { value: '−20%', label: 'patient wait time with LangGraph triage agents' },
-    { value: '−35%', label: 'time-to-triage decision' },
+    { value: '−16%', label: 'patient wait with LangGraph triage agents (simulated)' },
+    { value: '−49%', label: 'time to triage (simulated)' },
     { value: '92%', label: 'accuracy on a 4-class defect classifier' },
     { value: '45→5', label: 'minutes per inspection report' },
   ],
@@ -31,24 +31,25 @@ const en: Content = {
   projects: [
     {
       id: 'triage-agents',
-      title: 'Emergency-department triage agents',
+      title: 'ED Flow: emergency-department triage agents',
       context: 'AI Engineering internship · ESPRIT',
       year: '2026',
       featured: true,
       summary:
-        'LangGraph agents that re-route emergency patients in real time based on severity and bed and staff availability.',
+        'LangGraph agents that re-route emergency patients in real time based on triage level and bed and staff availability, without adding staff.',
       highlights: [
-        'Weighted scoring ranks incoming patients across 5 urgency tiers.',
-        'Agents adapt clinical workflows to patient condition and available resources.',
-        'Validated across 15 simulated emergency scenarios.',
+        'A per-patient graph scores and routes each arrival over the 6 FRENCH triage levels; a supervisor agent opens triage posts, starts team triage and moves boarders.',
+        'Guardrails check every decision: capacity, level 1 only to resuscitation, fast track only for simple cases.',
+        'Benchmarked against fixed rules on 15 scenarios × 30 paired seeds with 95% confidence intervals: wait falls 16% on a normal day and 32–86% under overload.',
+        'A React control room streams the live ED; staff accept or reject each agent suggestion.',
       ],
       metrics: [
-        { value: '−20%', label: 'average wait (simulated)' },
-        { value: '−35%', label: 'time-to-triage decision' },
-        { value: '15', label: 'scenarios validated' },
+        { value: '−16%', label: 'average wait, normal day (simulated)' },
+        { value: '−49%', label: 'time to triage (simulated)' },
+        { value: '70→86%', label: 'critical patients seen on time' },
       ],
-      flow: ['Patient intake', 'Severity scoring', 'Resource agent', 'Pathway router'],
-      stack: ['Python', 'LangGraph', 'LLMs', 'Multi-agent systems'],
+      flow: ['Patient arrival', 'FRENCH triage + score', 'Routing + guardrails', 'Supervisor agent'],
+      stack: ['Python', 'LangGraph', 'SimPy', 'FastAPI', 'React'],
       links: [{ label: 'View on GitHub', href: `${GH}/ed-flow`, icon: 'github' }],
     },
     {
@@ -181,8 +182,8 @@ const en: Content = {
       location: 'Ariana, Tunisia',
       period: 'Jun – Aug 2026',
       type: 'Summer internship',
-      summary: 'Built a LangGraph multi-agent system for real-time emergency-department patient routing.',
-      technologies: ['Python', 'LangGraph', 'LLMs', 'Multi-agent systems'],
+      summary: 'Built a LangGraph multi-agent system for real-time emergency-department patient routing, benchmarked on 15 simulated scenarios.',
+      technologies: ['Python', 'LangGraph', 'SimPy', 'FastAPI', 'React'],
       projectIds: ['triage-agents'],
     },
     {

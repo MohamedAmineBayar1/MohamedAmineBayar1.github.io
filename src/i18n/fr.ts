@@ -18,8 +18,8 @@ const fr: Content = {
   },
 
   heroStats: [
-    { value: `−20${NB}%`, label: 'de temps d’attente patient grâce aux agents de triage LangGraph' },
-    { value: `−35${NB}%`, label: 'de temps de décision de triage' },
+    { value: `−16${NB}%`, label: 'd’attente patient grâce aux agents de triage LangGraph (simulé)' },
+    { value: `−49${NB}%`, label: 'de temps jusqu’au triage (simulé)' },
     { value: `92${NB}%`, label: 'de précision sur un classifieur de défauts à 4 classes' },
     { value: '45→5', label: 'minutes par rapport d’inspection' },
   ],
@@ -32,24 +32,25 @@ const fr: Content = {
   projects: [
     {
       id: 'triage-agents',
-      title: 'Agents de triage aux urgences',
+      title: 'ED Flow : agents de triage aux urgences',
       context: 'Stage ingénierie IA · ESPRIT',
       year: '2026',
       featured: true,
       summary:
-        'Des agents LangGraph qui réorientent les patients des urgences en temps réel selon la gravité et la disponibilité des lits et du personnel.',
+        'Des agents LangGraph qui réorientent les patients des urgences en temps réel selon le niveau de tri et la disponibilité des lits et du personnel, sans personnel supplémentaire.',
       highlights: [
-        'Un score pondéré classe les patients entrants sur 5 niveaux d’urgence.',
-        'Les agents adaptent les parcours cliniques à l’état du patient et aux ressources disponibles.',
-        'Validé sur 15 scénarios d’urgence simulés.',
+        'Un graphe par patient évalue et oriente chaque arrivée sur les 6 niveaux de la grille FRENCH ; un agent superviseur ouvre des postes de tri, lance le tri en équipe et déplace les patients en attente de lit.',
+        'Des garde-fous vérifient chaque décision : capacité, niveau 1 uniquement en SAUV, circuit court réservé aux cas simples.',
+        `Comparé à des règles fixes sur 15 scénarios × 30 graines appariées avec intervalles de confiance à 95${NB}% : l’attente baisse de 16${NB}% un jour normal et de 32 à 86${NB}% en surcharge.`,
+        'Une salle de contrôle React affiche les urgences en direct ; l’équipe accepte ou refuse chaque suggestion des agents.',
       ],
       metrics: [
-        { value: `−20${NB}%`, label: 'd’attente moyenne (simulée)' },
-        { value: `−35${NB}%`, label: 'de temps de décision de triage' },
-        { value: '15', label: 'scénarios validés' },
+        { value: `−16${NB}%`, label: 'd’attente moyenne, jour normal (simulé)' },
+        { value: `−49${NB}%`, label: 'de temps jusqu’au triage (simulé)' },
+        { value: `70→86${NB}%`, label: 'de patients critiques vus à temps' },
       ],
-      flow: ['Admission du patient', 'Score de gravité', 'Agent ressources', 'Routage du parcours'],
-      stack: ['Python', 'LangGraph', 'LLM', 'Systèmes multi-agents'],
+      flow: ['Arrivée du patient', 'Tri FRENCH + score', 'Orientation + garde-fous', 'Agent superviseur'],
+      stack: ['Python', 'LangGraph', 'SimPy', 'FastAPI', 'React'],
       links: [{ label: 'Voir sur GitHub', href: `${GH}/ed-flow`, icon: 'github' }],
     },
     {
@@ -182,8 +183,8 @@ const fr: Content = {
       location: 'Ariana, Tunisie',
       period: 'juin – août 2026',
       type: 'Stage d’été',
-      summary: 'Conception d’un système multi-agents LangGraph pour orienter les patients des urgences en temps réel.',
-      technologies: ['Python', 'LangGraph', 'LLM', 'Systèmes multi-agents'],
+      summary: 'Conception d’un système multi-agents LangGraph pour orienter les patients des urgences en temps réel, évalué sur 15 scénarios simulés.',
+      technologies: ['Python', 'LangGraph', 'SimPy', 'FastAPI', 'React'],
       projectIds: ['triage-agents'],
     },
     {
