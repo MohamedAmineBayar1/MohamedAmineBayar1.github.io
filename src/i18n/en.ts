@@ -49,6 +49,7 @@ const en: Content = {
       ],
       flow: ['Patient intake', 'Severity scoring', 'Resource agent', 'Pathway router'],
       stack: ['Python', 'LangGraph', 'LLMs', 'Multi-agent systems'],
+      links: [{ label: 'View on GitHub', href: `${GH}/ed-flow`, icon: 'github' }],
     },
     {
       id: 'xai-defects',

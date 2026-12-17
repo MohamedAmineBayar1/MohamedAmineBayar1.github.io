@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import en from '../i18n/en';
 import fr from '../i18n/fr';
-import { coverMetric, orderedProjects, simpleKeysMatch, simpleStrings } from './model';
+import { coverMetric, experienceRepos, orderedProjects, simpleKeysMatch, simpleStrings } from './model';
 
 describe('simple version strings', () => {
   it('has the same keys in English and French', () => {
@@ -32,5 +32,19 @@ describe('coverMetric', () => {
 
   it('is undefined when the project has no metrics', () => {
     expect(coverMetric({ ...project, metrics: [] })).toBeUndefined();
+  });
+});
+
+describe('experienceRepos', () => {
+  const byId = (id: string) => en.experiences.find((e) => e.id === id)!;
+
+  it('finds the ed-flow repo for the 2026 ESPRIT internship', () => {
+    expect(experienceRepos(en, byId('exp-esprit-2026')).map((l) => l.href)).toEqual([
+      'https://github.com/MohamedAmineBayar1/ed-flow',
+    ]);
+  });
+
+  it('is empty for a role whose projects have no repo', () => {
+    expect(experienceRepos(en, byId('exp-wedo'))).toEqual([]);
   });
 });

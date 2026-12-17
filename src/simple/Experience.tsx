@@ -1,6 +1,8 @@
+import { Github } from 'lucide-react';
 import { useContent } from '../i18n';
 import { Reveal } from '../components/ui';
 import SectionHead from './SectionHead';
+import { experienceRepos } from './model';
 
 /** One card per role: period, role, company, summary and technologies. */
 export default function Experience() {
@@ -30,6 +32,19 @@ export default function Experience() {
                     </li>
                   ))}
                 </ul>
+                {experienceRepos(c, e).map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="focus-ring mt-5 inline-flex h-10 items-center gap-2 rounded-xl border border-hair px-4 text-sm font-medium transition-colors hover:border-txt/30"
+                  >
+                    <Github className="h-4 w-4" />
+                    {link.label}
+                    <span className="font-mono text-xs text-subtle">{link.href.split('/').pop()}</span>
+                  </a>
+                ))}
               </div>
             </article>
           </Reveal>

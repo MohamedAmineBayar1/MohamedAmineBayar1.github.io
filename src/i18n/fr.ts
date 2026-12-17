@@ -50,6 +50,7 @@ const fr: Content = {
       ],
       flow: ['Admission du patient', 'Score de gravité', 'Agent ressources', 'Routage du parcours'],
       stack: ['Python', 'LangGraph', 'LLM', 'Systèmes multi-agents'],
+      links: [{ label: 'Voir sur GitHub', href: `${GH}/ed-flow`, icon: 'github' }],
     },
     {
       id: 'xai-defects',

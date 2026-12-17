@@ -1,4 +1,4 @@
-import type { Content, Metric, Project } from '../types/portfolio';
+import type { Content, ExperienceItem, Link, Metric, Project } from '../types/portfolio';
 
 /** Personal projects first, in their own order, then the internship projects. */
 export function orderedProjects(c: Content): Project[] {
@@ -35,4 +35,13 @@ export function simpleStrings(c: Content): string[] {
   };
   walk(c.simple);
   return out;
+}
+
+/** GitHub links of the projects built during a role, without duplicates. */
+export function experienceRepos(c: Content, e: ExperienceItem): Link[] {
+  const all = [...c.projects, ...c.personalProjects];
+  const links = e.projectIds
+    .flatMap((id) => all.find((p) => p.id === id)?.links ?? [])
+    .filter((l) => l.icon === 'github');
+  return links.filter((l, i) => links.findIndex((x) => x.href === l.href) === i);
 }
