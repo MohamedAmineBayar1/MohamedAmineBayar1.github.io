@@ -356,6 +356,8 @@ const en: Content = {
     writeToMe: 'Write to me',
     projectsPill: 'My Projects',
     projectsTitle: 'My Latest Projects',
+    showMore: 'Show more projects',
+    showLess: 'Show fewer projects',
     experiencePill: 'Experience',
     experienceTitle: 'Where I have worked',
     skillsPill: 'Skills',

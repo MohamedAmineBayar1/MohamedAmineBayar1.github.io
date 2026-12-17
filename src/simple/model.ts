@@ -1,5 +1,8 @@
 import type { Content, ExperienceItem, Link, Metric, Project } from '../types/portfolio';
 
+/** How many project cards show before "Show more". */
+export const FIRST_PROJECTS = 4;
+
 /** Personal projects first, in their own order, then the internship projects. */
 export function orderedProjects(c: Content): Project[] {
   return [...c.personalProjects, ...c.projects];

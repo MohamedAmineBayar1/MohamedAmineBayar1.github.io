@@ -4,7 +4,6 @@ import { useContent } from '../i18n';
 import { Reveal } from '../components/ui';
 
 const PORTRAIT = '/assets/simple_portrait.jpg';
-const AVATAR = '/assets/simple_avatar.jpg';
 
 interface Props {
   onOpenResume: () => void;
@@ -60,14 +59,8 @@ export default function Hero({ onOpenResume, onContact }: Props) {
           </a>
 
           <h1 className="mt-6 text-[40px] leading-[1.08] font-semibold tracking-tight sm:text-5xl lg:text-[60px]">
-            <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-2">
-              {s.hi}
-              <img
-                src={AVATAR}
-                alt=""
-                className="inline-block h-[1.05em] w-[1.05em] rotate-[-4deg] rounded-2xl border-2 border-card object-cover shadow-md"
-              />
-              {PERSONAL_INFO.shortName}
+            <span className="block">
+              {s.hi} {PERSONAL_INFO.shortName}
             </span>
             <span className="mt-1 block">
               {s.iAm} <span className="text-accent">{s.role}</span>

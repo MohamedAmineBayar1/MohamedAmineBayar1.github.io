@@ -151,6 +151,8 @@ export interface Content {
     writeToMe: string;
     projectsPill: string;
     projectsTitle: string;
+    showMore: string;
+    showLess: string;
     experiencePill: string;
     experienceTitle: string;
     skillsPill: string;

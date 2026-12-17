@@ -1,4 +1,3 @@
-import { CORE_SKILLS } from '../data/portfolioData';
 import { useContent } from '../i18n';
 import { Reveal } from '../components/ui';
 import SectionHead from './SectionHead';
@@ -17,12 +16,7 @@ export default function Skills() {
             <h3 className="text-lg font-semibold tracking-tight">{cat.title}</h3>
             <ul className="mt-4 flex flex-wrap gap-1.5">
               {cat.skills.map((skill) => (
-                <li
-                  key={skill}
-                  className={`rounded-full px-3 py-1 text-[13px] ${
-                    CORE_SKILLS.has(skill) ? 'bg-accent/10 font-medium text-accent' : 'bg-page'
-                  }`}
-                >
+                <li key={skill} className="rounded-full bg-page px-3 py-1 text-[13px]">
                   {skill}
                 </li>
               ))}
