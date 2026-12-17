@@ -352,7 +352,6 @@ const en: Content = {
     role: 'AI Engineer',
     viewCv: 'View my CV',
     writeToMe: 'Write to me',
-    workedWith: 'Worked with',
     projectsPill: 'My Projects',
     projectsTitle: 'My Latest Projects',
     experiencePill: 'Experience',

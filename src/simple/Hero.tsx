@@ -5,14 +5,13 @@ import { Reveal } from '../components/ui';
 
 const PORTRAIT = '/assets/simple_portrait.jpg';
 const AVATAR = '/assets/simple_avatar.jpg';
-const WORKED_WITH = ['ESPRIT', 'WeDo Consult'];
 
 interface Props {
   onOpenResume: () => void;
   onContact: () => void;
 }
 
-/** Photo card on the left, introduction card on the right, then the "worked with" strip. */
+/** Photo card on the left, introduction card on the right. */
 export default function Hero({ onOpenResume, onContact }: Props) {
   const c = useContent();
   const s = c.simple;
@@ -107,16 +106,6 @@ export default function Hero({ onOpenResume, onContact }: Props) {
         </Reveal>
       </div>
 
-      <div className="mt-12 text-center">
-        <p className="text-sm text-subtle">{s.workedWith}:</p>
-        <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-12 gap-y-3">
-          {WORKED_WITH.map((name) => (
-            <li key={name} className="text-xl font-semibold tracking-tight text-txt/45">
-              {name}
-            </li>
-          ))}
-        </ul>
-      </div>
     </section>
   );
 }

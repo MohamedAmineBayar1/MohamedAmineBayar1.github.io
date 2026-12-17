@@ -353,7 +353,6 @@ const fr: Content = {
     role: 'ingénieur IA',
     viewCv: 'Voir mon CV',
     writeToMe: 'M’écrire',
-    workedWith: 'J’ai travaillé avec',
     projectsPill: 'Mes projets',
     projectsTitle: 'Mes derniers projets',
     experiencePill: 'Expérience',

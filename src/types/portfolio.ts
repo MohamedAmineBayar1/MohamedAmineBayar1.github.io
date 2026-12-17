@@ -149,7 +149,6 @@ export interface Content {
     role: string;
     viewCv: string;
     writeToMe: string;
-    workedWith: string;
     projectsPill: string;
     projectsTitle: string;
     experiencePill: string;
