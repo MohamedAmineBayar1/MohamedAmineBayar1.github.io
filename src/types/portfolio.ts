@@ -141,7 +141,7 @@ export interface Content {
     contactTitle: string;
     end: string;
   };
-  /** UI strings for the simple version at /simple/. */
+  /** UI strings for the simple version (the homepage). */
   simple: {
     openTo: string;
     hi: string;

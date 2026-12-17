@@ -15,9 +15,10 @@ npm run dev     # http://localhost:3000
 
 All text lives in `src/i18n/en.ts` and `src/i18n/fr.ts` (the short manga lines are in their `manga` section). Contact details are in `src/data/portfolioData.ts`; the page is `src/manga/MangaPage.tsx`.
 
-## Simple version: `/simple/`
+## Homepage: the simple version
 
-A calm card-based version of the same content (EN/FR, light/dark), beside the manga homepage. Code in `src/simple/`, entry `simple/index.html`.
+The homepage (`index.html`) is the calm card-based version (EN/FR, light/dark), code in `src/simple/`.
+The previous manga homepage is kept at `/manga/` (`manga/index.html`, code in `src/manga/`).
 
 ## Manga book trials: `/bw/` and `/color/`
 

@@ -10,7 +10,7 @@ import Experience from './Experience';
 import Skills from './Skills';
 import Contact from './Contact';
 
-/** The simple, card-based version of the portfolio, served at /simple/. */
+/** The simple, card-based version of the portfolio, the homepage. */
 export default function SimpleApp() {
   const [resumeOpen, setResumeOpen] = useState(false);
   const [emailOpen, setEmailOpen] = useState(false);
