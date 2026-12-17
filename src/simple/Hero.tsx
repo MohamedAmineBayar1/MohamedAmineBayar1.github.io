@@ -3,7 +3,8 @@ import { PERSONAL_INFO } from '../data/portfolioData';
 import { useContent } from '../i18n';
 import { Reveal } from '../components/ui';
 
-const PHOTO = '/assets/amine_orange_hoodie_transparent.png';
+const PORTRAIT = '/assets/simple_portrait.jpg';
+const AVATAR = '/assets/simple_avatar.jpg';
 const WORKED_WITH = ['ESPRIT', 'WeDo Consult'];
 
 interface Props {
@@ -20,11 +21,11 @@ export default function Hero({ onOpenResume, onContact }: Props) {
     <section id="home" className="scroll-mt-28 pt-8 md:pt-12">
       <div className="grid gap-4 md:grid-cols-[minmax(0,5fr)_minmax(0,9fr)] md:gap-5">
         <Reveal className="card flex flex-col p-3.5 md:p-4">
-          <div className="relative aspect-[4/4.3] overflow-hidden rounded-[18px] bg-gradient-to-b from-[#f1efe9] to-[#e6e3da] dark:from-[#1a1e27] dark:to-[#141821]">
+          <div className="relative aspect-[4/4.3] overflow-hidden rounded-[18px] bg-[#fcd2b4]">
             <img
-              src={PHOTO}
+              src={PORTRAIT}
               alt={c.ui.hero.portraitAlt}
-              className="absolute inset-x-0 bottom-0 mx-auto h-[94%] w-auto object-contain object-bottom"
+              className="absolute inset-0 h-full w-full object-cover object-[50%_30%]"
             />
           </div>
           <div className="flex items-end justify-between gap-3 px-2 pt-4 pb-1">
@@ -63,9 +64,9 @@ export default function Hero({ onOpenResume, onContact }: Props) {
             <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-2">
               {s.hi}
               <img
-                src={PERSONAL_INFO.avatarSrc}
+                src={AVATAR}
                 alt=""
-                className="inline-block h-[1.05em] w-[1.05em] rotate-[-4deg] rounded-2xl border-2 border-card bg-[#ffe9dc] object-cover shadow-md"
+                className="inline-block h-[1.05em] w-[1.05em] rotate-[-4deg] rounded-2xl border-2 border-card object-cover shadow-md"
               />
               {PERSONAL_INFO.shortName}
             </span>
