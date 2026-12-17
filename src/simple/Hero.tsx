@@ -21,7 +21,7 @@ export default function Hero({ onOpenResume, onContact }: Props) {
     <section id="home" className="scroll-mt-28 pt-8 md:pt-12">
       <div className="grid gap-4 md:grid-cols-[minmax(0,5fr)_minmax(0,9fr)] md:gap-5">
         <Reveal className="card flex flex-col p-3.5 md:p-4">
-          <div className="relative aspect-[4/4.3] overflow-hidden rounded-[18px] bg-[#fcd2b4]">
+          <div className="relative aspect-[4/4.3] overflow-hidden rounded-[18px] bg-[#e4e4e4]">
             <img
               src={PORTRAIT}
               alt={c.ui.hero.portraitAlt}
