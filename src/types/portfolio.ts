@@ -141,5 +141,26 @@ export interface Content {
     contactTitle: string;
     end: string;
   };
+  /** UI strings for the simple version at /simple/. */
+  simple: {
+    openTo: string;
+    hi: string;
+    iAm: string;
+    role: string;
+    viewCv: string;
+    writeToMe: string;
+    workedWith: string;
+    projectsPill: string;
+    projectsTitle: string;
+    experiencePill: string;
+    experienceTitle: string;
+    skillsPill: string;
+    skillsTitle: string;
+    educationTitle: string;
+    languagesTitle: string;
+    contactTitle: string;
+    menu: string;
+    nav: Record<'home' | 'projects' | 'experience' | 'skills' | 'contact', string>;
+  };
   book: { contents: string; prev: string; next: string; page: string; turnHint: string };
 }

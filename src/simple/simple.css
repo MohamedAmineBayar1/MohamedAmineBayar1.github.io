@@ -1,0 +1,45 @@
+@import '../index.css';
+
+@theme {
+  --font-simple: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+
+  --color-page: #f4f4f2;
+  --color-card: #ffffff;
+  --color-txt: #111318;
+  --color-subtle: #6b7080;
+  --color-hair: #e7e6e1;
+  --color-accent: #ef3b2d;
+  /* Primary buttons: near-black in light mode, white in dark mode. */
+  --color-solid: #111318;
+  --color-on-solid: #ffffff;
+}
+
+.dark {
+  --color-page: #0b0d12;
+  --color-card: #12151c;
+  --color-txt: #e9ebf0;
+  --color-subtle: #9aa1b0;
+  --color-hair: #262b36;
+  --color-solid: #ffffff;
+  --color-on-solid: #111318;
+}
+
+/* Rounded white card with a soft shadow; in dark mode the shadow becomes a hairline. */
+.card {
+  background: var(--color-card);
+  border: 1px solid transparent;
+  border-radius: 24px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 8px 24px rgba(0, 0, 0, 0.05);
+}
+
+.dark .card {
+  border-color: var(--color-hair);
+  box-shadow: none;
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
