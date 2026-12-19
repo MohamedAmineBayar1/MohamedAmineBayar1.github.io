@@ -21,7 +21,7 @@ const fr: Content = {
     { value: `−16${NB}%`, label: 'd’attente patient grâce aux agents de triage LangGraph (simulé)' },
     { value: `−49${NB}%`, label: 'de temps jusqu’au triage (simulé)' },
     { value: `92${NB}%`, label: 'de précision sur un classifieur de défauts à 4 classes' },
-    { value: '45→5', label: 'minutes par rapport d’inspection' },
+    { value: '+24,7', label: 'de F1 graphique→tableau après fine-tuning LoRA d’un modèle vision-langage' },
   ],
 
   about: [
@@ -140,6 +140,32 @@ const fr: Content = {
       links: [{ label: 'Voir sur GitHub', href: `${GH}/clinical-trial-matcher`, icon: 'github' }],
     },
     {
+      id: 'charts-for-blind-readers',
+      title: 'Charts for Blind Readers',
+      context: 'Projet personnel',
+      year: '2026',
+      featured: true,
+      summary:
+        'Lit les graphiques d’un PDF pour les personnes aveugles et malvoyantes : un petit modèle vision-langage extrait les données de chaque graphique sous forme de tableau, puis un rapport adapté aux lecteurs d’écran en donne un résumé à lire à voix haute.',
+      highlights: [
+        'Détection des graphiques dans les PDF (images intégrées et dessins vectoriels) avec PyMuPDF ; Qwen3-VL-2B produit pour chacun un tableau de données et un court résumé.',
+        `Fine-tuning LoRA (PEFT) sur 24${NB}000 exemples d’entraînement ChartQA pour environ 5${NB}$ de GPU cloud ; l’adaptateur est publié sur Hugging Face.`,
+        `Mesuré face à une référence zero-shot sur le test ChartQA : F1 graphique→tableau +24,7 (IC 95${NB}% +20,2 à +29,1) ; questions-réponses inchangé, et présenté comme tel.`,
+        'Rapports HTML accessibles : vrais tableaux avec en-têtes, un titre par graphique, sans JavaScript.',
+      ],
+      metrics: [
+        { value: '64,8→89,5', label: 'RMS-F1 graphique→tableau après fine-tuning LoRA' },
+        { value: '68→4', label: 'graphiques entièrement mal lus (sur 300)' },
+        { value: `~5${NB}$`, label: 'de GPU cloud pour le fine-tuning' },
+      ],
+      flow: ['PDF', 'Détection des graphiques', 'Modèle vision-langage + LoRA', 'Tableau + résumé', 'Rapport accessible'],
+      stack: ['Python', 'PyTorch', 'Hugging Face Transformers', 'PEFT / LoRA', 'PyMuPDF', 'Modal', 'pytest', 'GitHub Actions'],
+      links: [
+        { label: 'Voir sur GitHub', href: `${GH}/charts-for-blind-readers`, icon: 'github' },
+        { label: 'Modèle sur Hugging Face', href: 'https://huggingface.co/frozen0/qwen3vl-2b-chartqa-lora', icon: 'external' },
+      ],
+    },
+    {
       id: 'footage-finder',
       title: 'Footage Finder',
       context: 'Projet personnel',
@@ -225,9 +251,9 @@ const fr: Content = {
   skillCategories: [
     {
       title: 'IA et systèmes LLM',
-      skills: ['LangGraph', 'LangChain', 'LLM multi-agents', 'RAG', 'FAISS', 'pgvector', 'Recherche hybride (BM25)', 'Évaluation de LLM', 'TensorFlow / Keras', 'Vision par ordinateur', 'SHAP', 'Grad-CAM', 'Scikit-learn'],
+      skills: ['LangGraph', 'LangChain', 'LLM multi-agents', 'RAG', 'FAISS', 'pgvector', 'Recherche hybride (BM25)', 'Évaluation de LLM', 'Modèles vision-langage', 'Fine-tuning LoRA (PEFT)', 'PyTorch', 'Hugging Face Transformers', 'TensorFlow / Keras', 'Vision par ordinateur', 'SHAP', 'Grad-CAM', 'Scikit-learn'],
     },
-    { title: 'MLOps et déploiement', skills: ['Docker', 'MLflow', 'Airflow', 'Kubernetes', 'CI/CD', 'Monitoring de modèles'] },
+    { title: 'MLOps et déploiement', skills: ['Docker', 'MLflow', 'Airflow', 'Kubernetes', 'CI/CD', 'Monitoring de modèles', 'Modal (GPU cloud)'] },
     { title: 'Langages', skills: ['Python', 'SQL', 'Java', 'JavaScript', 'PHP'] },
     { title: 'Données et applications', skills: ['FastAPI', 'Streamlit', 'Pandas', 'Next.js', 'TypeScript', 'FFmpeg', 'Spring Boot', 'Angular', 'Symfony', 'API REST'] },
     { title: 'Bases de données', skills: ['PostgreSQL', 'MySQL', 'MongoDB', 'SQLite'] },
