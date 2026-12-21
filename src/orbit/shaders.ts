@@ -175,10 +175,13 @@ uniform float uDist, uWidth;
 uniform vec2 uArc;
 uniform vec4 uRing; // rx, rz, drop, lean
 uniform float uCy;
+uniform vec2 uSway;
+uniform vec3 uSlide;
 out float vSide;
 vec2 at(float a) {
   float s = sin(a), c = cos(a);
   vec3 p = vec3(uRing.x * 1.16 * s, uCy + uRing.z * c + uRing.w * s, uRing.y * c);
+  p.xy += uSway * (uSlide.xy + p.z * uSlide.z * vec2(1., .4));
   return p.xy * uDist / (uDist - p.z);
 }
 void main() {

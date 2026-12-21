@@ -53,35 +53,45 @@ export function portraitBox(v: Size) {
   return { w: h * PORTRAIT_RATIO, h, top: v.h - h };
 }
 
-export function ring(v: Size) {
+/** Where the mouse is, from -1 to 1 each way, smoothed. The whole ring leans and slides with it. */
+export interface Sway {
+  x: number;
+  y: number;
+}
+const STILL: Sway = { x: 0, y: 0 };
+/** How far the ring slides with the mouse, and how much more its front does than its back. */
+export const SLIDE = { x: 12, y: 6, depth: 0.035 };
+
+export function ring(v: Size, sway = STILL) {
   const narrow = isNarrow(v);
   const rx = narrow ? Math.max(v.w * 0.5, 170) : Math.min(v.w * 0.35, v.h * 0.78);
   return {
     rx,
     rz: rx * 0.62,
     // On a phone the front cards stop just above the words at the bottom.
-    cy: narrow ? Math.min(v.h * 0.23, v.h / 2 - 215) - v.h * 0.1 : v.h * 0.085,
+    cy: narrow ? Math.min(v.h * 0.23, v.h / 2 - 215) - v.h * 0.1 : v.h * 0.066,
     /** The front of the ring hangs lower than the back. */
-    drop: v.h * (narrow ? 0.1 : 0.125),
+    drop: v.h * ((narrow ? 0.1 : 0.125) + sway.y * 0.016),
     /** The whole ring leans: right side lower than the left, away from the headline. */
-    lean: rx * 0.1,
+    lean: rx * (0.1 + sway.x * 0.045),
   };
 }
 
 /** A point on the ring; angle 0 is the front, a quarter turn is the right-hand side. */
-export function ringPoint(v: Size, angle: number) {
-  const r = ring(v);
+export function ringPoint(v: Size, angle: number, sway = STILL) {
+  const r = ring(v, sway);
   const s = Math.sin(angle);
   const c = Math.cos(angle);
-  return { x: r.rx * s, y: r.cy + r.drop * c + r.lean * s, z: r.rz * c };
+  const z = r.rz * c;
+  return { x: r.rx * s + sway.x * (SLIDE.x + z * SLIDE.depth), y: r.cy + r.drop * c + r.lean * s + sway.y * (SLIDE.y + z * SLIDE.depth * 0.4), z };
 }
 
-export function orbitPose(v: Size, angle: number): Pose {
-  const p = ringPoint(v, angle);
+export function orbitPose(v: Size, angle: number, sway = STILL): Pose {
+  const p = ringPoint(v, angle, sway);
   const s = Math.sin(angle);
   const c = Math.cos(angle);
   const w = isNarrow(v) ? clamp(v.w * 0.31, 104, 210) : clamp(v.w * 0.155, 150, 290);
-  return { ...p, w, rx: 0.05 * c, ry: 0.95 * s, rz: 0.07 * s - 0.05 * Math.cos(angle * 3), bend: (0.55 * c + 0.15) / w, alpha: 1 };
+  return { ...p, w, rx: 0.05 * c - sway.y * 0.09, ry: 0.95 * s + sway.x * 0.12, rz: (0.07 + sway.x * 0.03) * s - 0.05 * Math.cos(angle * 3), bend: (0.55 * c + 0.15) / w, alpha: 1 };
 }
 
 export function galleryWidth(v: Size) {

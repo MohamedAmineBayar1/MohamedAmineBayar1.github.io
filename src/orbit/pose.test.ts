@@ -32,6 +32,17 @@ describe.each(SIZES)('poses at $w × $h', (v) => {
     expect((b.y - a.y) / (b.x - a.x)).toBeCloseTo(CARD_RATIO, 3);
   });
 
+  it('moves the ring a little, and only a little, with the mouse', () => {
+    const far = [];
+    for (let a = 0; a < 6.28; a += 0.2) {
+      const still = orbitPose(v, a);
+      const moved = orbitPose(v, a, { x: 1, y: 1 });
+      far.push(Math.hypot(moved.x - still.x, moved.y - still.y));
+    }
+    expect(Math.max(...far)).toBeGreaterThan(12);
+    expect(Math.max(...far)).toBeLessThan(v.h * 0.1);
+  });
+
   it('finds the card under the pointer', () => {
     const p = orbitPose(v, 0.7);
     const mid = project(v, p, 0.5, 0.5);

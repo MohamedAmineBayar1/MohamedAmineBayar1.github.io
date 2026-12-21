@@ -1,7 +1,7 @@
 import { drawArt } from './art';
 import { ITEMS } from './items';
 import {
-  CARD_RATIO, VIEW_DISTANCE, clamp, damp, detailPose, galleryPose, hits, isNarrow, mixPose, orbitPose, placeOf, portraitBox, ring, rotation, smooth,
+  CARD_RATIO, SLIDE, VIEW_DISTANCE, clamp, damp, detailPose, galleryPose, hits, isNarrow, mixPose, orbitPose, placeOf, portraitBox, ring, rotation, smooth,
   stepOf, type Pose, type Size,
 } from './pose';
 import { readView } from './view';
@@ -79,6 +79,10 @@ export class Scene {
   private poses: Pose[] = [];
   private order: number[] = [];
   private tilt = { x: 0, y: 0 };
+  /** Halfway between the mouse and the tilt: following in two steps starts and stops softly. */
+  private lead = { x: 0, y: 0 };
+  /** How much each card leans in to the mouse passing near it. */
+  private pull = ITEMS.map(() => ({ x: 0, y: 0, z: 0 }));
 
   private mouse = { x: 0, y: 0, inside: false, at: -1e9, fine: false };
   private brush = { x: 0, y: 0, press: 0, started: false };
@@ -325,8 +329,10 @@ export class Scene {
     const opened = this.open >= 0;
 
     const aim = m.inside && m.fine && !this.reduced ? { x: (m.x / v.w) * 2 - 1, y: (m.y / v.h) * 2 - 1 } : { x: 0, y: 0 };
-    this.tilt.x = damp(this.tilt.x, aim.x, 1.8, dt);
-    this.tilt.y = damp(this.tilt.y, aim.y, 1.8, dt);
+    this.lead.x = damp(this.lead.x, aim.x, 5.5, dt);
+    this.lead.y = damp(this.lead.y, aim.y, 5.5, dt);
+    this.tilt.x = damp(this.tilt.x, this.lead.x, 5.5, dt);
+    this.tilt.y = damp(this.tilt.y, this.lead.y, 5.5, dt);
 
     const hover = this.hoverAfterDwell(dt, opened);
     if (hover !== this.hover) {
@@ -350,12 +356,21 @@ export class Scene {
       this.lift[i] = damp(this.lift[i], hover === i ? 1 : 0, 5 * rate, dt);
       this.detail[i] = damp(this.detail[i], this.open === i ? 1 : 0, 5.5 * rate, dt);
 
-      const angle = this.turn + (i / ITEMS.length) * Math.PI * 2;
-      const a = orbitPose(v, angle);
-      // The whole ring shifts together with the mouse. A card under the mouse gains colour and
-      // barely grows; it never turns, or it would twist each time the mouse goes by.
-      a.x += this.tilt.x * (5 + a.z * 0.016);
-      a.y += this.tilt.y * (3 + a.z * 0.01);
+      // The ring also swings round a little, the way the mouse goes.
+      const angle = this.turn + (i / ITEMS.length) * Math.PI * 2 + this.tilt.x * 0.07;
+      const a = orbitPose(v, angle, this.tilt);
+      // Cards near the mouse float towards it. This depends on the distance, not on touching the
+      // card, so nothing jumps when the mouse crosses an edge.
+      const dx = m.x - v.w / 2 - a.x;
+      const dy = m.y - v.h / 2 - a.y;
+      const near = m.inside && m.fine && !this.reduced ? Math.exp(-(dx * dx + dy * dy) / (240 * 240)) : 0;
+      const pull = this.pull[i];
+      pull.x = damp(pull.x, dx * near * 0.16, 5, dt);
+      pull.y = damp(pull.y, dy * near * 0.16, 5, dt);
+      pull.z = damp(pull.z, near * 70, 5, dt);
+      a.x += pull.x;
+      a.y += pull.y;
+      a.z += pull.z;
       a.w *= 1 + this.lift[i] * 0.03;
       a.w *= 0.7 + 0.3 * this.shown[i];
       const b = galleryPose(v, offset);
@@ -495,7 +510,7 @@ export class Scene {
     if (alpha < 0.01) return;
     const gl = this.gl;
     const { id, u } = this.ringP;
-    const r = ring(this.view);
+    const r = ring(this.view, this.tilt);
     gl.useProgram(id);
     gl.bindVertexArray(this.empty);
     gl.uniform2f(u.uView, this.view.w, this.view.h);
@@ -504,6 +519,8 @@ export class Scene {
     gl.uniform2f(u.uArc, from, to);
     gl.uniform4f(u.uRing, r.rx, r.rz, r.drop, r.lean);
     gl.uniform1f(u.uCy, r.cy);
+    gl.uniform2f(u.uSway, this.tilt.x, this.tilt.y);
+    gl.uniform3f(u.uSlide, SLIDE.x, SLIDE.y, SLIDE.depth);
     const c = this.dark ? [0.7, 0.79, 0.95, 0.4] : [0.28, 0.35, 0.5, 0.45];
     gl.uniform4f(u.uColor, c[0], c[1], c[2], c[3] * alpha);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 194);
@@ -530,7 +547,7 @@ export class Scene {
     gl.useProgram(id);
     gl.bindTexture(gl.TEXTURE_2D, this.face);
     const rise = (1 - this.faceShown) * 50 + gallery * 90;
-    const pose: Pose = { x: this.tilt.x * -3, y: b.top + b.h / 2 - this.view.h / 2 + rise + 6, z: 0, w: b.w * 1.02, rx: 0, ry: 0, rz: 0, bend: 0, alpha: 1 };
+    const pose: Pose = { x: this.tilt.x * -9, y: b.top + b.h / 2 - this.view.h / 2 + rise + 6, z: 0, w: b.w * 1.02, rx: 0, ry: 0, rz: 0, bend: 0, alpha: 1 };
     this.place(u, pose, b.h * 1.02);
     gl.uniform1f(u.uBloom, this.faceBloom);
     gl.uniform1f(u.uAlpha, alpha);
