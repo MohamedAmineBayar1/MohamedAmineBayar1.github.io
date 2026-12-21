@@ -2,7 +2,7 @@ import { PERSONAL_INFO } from '../data/portfolioData';
 import type { Content } from '../types/portfolio';
 
 const GH = PERSONAL_INFO.githubUrl;
-const START = 'février 2027'; // ← confirmez votre vraie date de début (aussi dans en.ts)
+const START = 'mars 2027'; // ← confirmez votre vraie date de début (aussi dans en.ts)
 const NB = ' '; // espace insécable avant % ? : (typographie française)
 
 const fr: Content = {
@@ -117,6 +117,29 @@ const fr: Content = {
   ],
 
   personalProjects: [
+    {
+      id: 'turbofan-maintenance-agent',
+      title: 'Turbofan Maintenance Agent',
+      context: 'Projet personnel',
+      year: '2026',
+      featured: true,
+      summary:
+        'Un agent LLM pour une flotte simulée de 100 moteurs d’avion : il lit les capteurs, prédit la durée de vie restante, cite le manuel de la FAA et propose des ordres de travail que seul un humain peut valider.',
+      highlights: [
+        'Un agent LangGraph accède à six outils via un serveur MCP ; chaque appel est inscrit dans un journal d’audit.',
+        'Des garde-fous refusent les questions de navigabilité, vérifient chaque citation sur la page indiquée du manuel et bloquent les ordres de travail non demandés.',
+        `Testé sur 100 scénarios : le taux de réussite passe de 62 à 79${NB}% après corrections, et 15 des 19 cas mis de côté réussissent. La CI rejoue les 100 scénarios pour détecter les régressions.`,
+        'Durée de vie restante sur NASA C-MAPSS FD001 : le gradient boosting (RMSE de 12,6 cycles) bat l’ensemble de CNN PyTorch (13,8), et c’est présenté comme tel.',
+      ],
+      metrics: [
+        { value: `62→79${NB}%`, label: 'des 100 scénarios de test réussis, avant et après corrections' },
+        { value: '15/16', label: 'cas adverses réussis avec garde-fous, 8/16 sans' },
+        { value: `90${NB}%`, label: 'des questions avec la bonne page du manuel dans les 5 premières' },
+      ],
+      flow: ['Question du technicien', 'Contrôle du périmètre', 'Agent LangGraph + outils MCP', 'Vérification des citations', 'Validation humaine'],
+      stack: ['Python', 'LangGraph', 'MCP', 'PyTorch', 'Gemini', 'FastAPI', 'Streamlit', 'OpenTelemetry', 'Docker', 'GitHub Actions'],
+      links: [{ label: 'Voir sur GitHub', href: `${GH}/turbofan-maintenance-agent`, icon: 'github' }],
+    },
     {
       id: 'clinical-trial-matcher',
       title: 'Clinical Trial Matcher',
@@ -251,7 +274,7 @@ const fr: Content = {
   skillCategories: [
     {
       title: 'IA et systèmes LLM',
-      skills: ['LangGraph', 'LangChain', 'LLM multi-agents', 'RAG', 'FAISS', 'pgvector', 'Recherche hybride (BM25)', 'Évaluation de LLM', 'Modèles vision-langage', 'Fine-tuning LoRA (PEFT)', 'PyTorch', 'Hugging Face Transformers', 'TensorFlow / Keras', 'Vision par ordinateur', 'SHAP', 'Grad-CAM', 'Scikit-learn'],
+      skills: ['LangGraph', 'LangChain', 'MCP', 'LLM multi-agents', 'RAG', 'FAISS', 'pgvector', 'Recherche hybride (BM25)', 'Évaluation de LLM', 'Modèles vision-langage', 'Fine-tuning LoRA (PEFT)', 'PyTorch', 'Hugging Face Transformers', 'TensorFlow / Keras', 'Vision par ordinateur', 'SHAP', 'Grad-CAM', 'Scikit-learn'],
     },
     { title: 'MLOps et déploiement', skills: ['Docker', 'MLflow', 'Airflow', 'Kubernetes', 'CI/CD', 'Monitoring de modèles', 'Modal (GPU cloud)'] },
     { title: 'Langages', skills: ['Python', 'SQL', 'Java', 'JavaScript', 'PHP'] },
@@ -318,7 +341,7 @@ const fr: Content = {
     personal: {
       eyebrow: 'Sur mon temps libre',
       title: 'Projets personnels',
-      intro: 'Un système d’IA clinique piloté par l’évaluation, un outil qui transforme un script en vidéo et un jeu quotidien en ligne.',
+      intro: 'Un agent pour la maintenance de moteurs, un système d’IA clinique piloté par l’évaluation, un outil qui transforme un script en vidéo et un jeu quotidien en ligne.',
       featuredLabel: 'À la une',
     },
     howItWorks: 'Fonctionnement',
@@ -366,6 +389,7 @@ const fr: Content = {
       'report-automation': 'Des rapports d’inspection qui s’écrivent seuls.',
       'odoo-maintenance': 'La planification de maintenance dans Odoo.',
       'medis-portal': 'Suivi du personnel et des tâches pour 40 personnes.',
+      'turbofan-maintenance-agent': 'Surveille 100 moteurs d’avion et cite ses sources.',
       'clinical-trial-matcher': 'Trouve les essais cliniques d’un patient, preuves à l’appui.',
       'footage-finder': 'Du script à la vidéo d’images d’archives.',
       episodle: 'Devinez la série en 6 captures d’écran.',
@@ -375,7 +399,7 @@ const fr: Content = {
     end: 'À suivre…',
   },
   simple: {
-    openTo: 'Disponible pour un PFE de 6 mois · dès février 2027',
+    openTo: 'Disponible pour un PFE de 6 mois · dès mars 2027',
     hi: 'Bonjour, je suis',
     iAm: 'Je suis',
     role: 'ingénieur IA',

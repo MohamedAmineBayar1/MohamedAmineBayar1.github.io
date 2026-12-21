@@ -36,7 +36,7 @@ export default function MangaPage({ onOpenResume }: { onOpenResume: () => void }
         </Chapter>
 
         <Chapter id="personal" n={2} title={m.chapters.personal}>
-          <Panels projects={c.personalProjects} spans={['md:col-span-4', 'md:col-span-2', 'md:col-span-6']} start={c.projects.length} />
+          <Panels projects={c.personalProjects} spans={['md:col-span-4', 'md:col-span-2', 'md:col-span-2', 'md:col-span-4', 'md:col-span-6']} start={c.projects.length} />
         </Chapter>
 
         <Chapter id="experience" n={3} title={m.chapters.journey}>

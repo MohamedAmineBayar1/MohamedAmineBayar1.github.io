@@ -19,7 +19,7 @@ describe('orderedProjects', () => {
   it.each([['en', en], ['fr', fr]] as const)('lists personal projects first in %s', (_lang, content) => {
     const ids = orderedProjects(content).map((p) => p.id);
     expect(ids).toEqual([...content.personalProjects, ...content.projects].map((p) => p.id));
-    expect(ids[0]).toBe('clinical-trial-matcher');
+    expect(ids[0]).toBe('turbofan-maintenance-agent');
   });
 });
 

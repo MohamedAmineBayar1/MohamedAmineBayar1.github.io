@@ -2,7 +2,7 @@ import { PERSONAL_INFO } from '../data/portfolioData';
 import type { Content } from '../types/portfolio';
 
 const GH = PERSONAL_INFO.githubUrl;
-const START = 'February 2027'; // ← confirm your real start date (also in fr.ts)
+const START = 'March 2027'; // ← confirm your real start date (also in fr.ts)
 
 const en: Content = {
   meta: { title: 'Mohamed Amine Bayar · AI Engineer' },
@@ -116,6 +116,29 @@ const en: Content = {
   ],
 
   personalProjects: [
+    {
+      id: 'turbofan-maintenance-agent',
+      title: 'Turbofan Maintenance Agent',
+      context: 'Personal project',
+      year: '2026',
+      featured: true,
+      summary:
+        'An LLM agent for a simulated fleet of 100 jet engines: it reads sensors, predicts remaining life, quotes the FAA handbook and proposes work orders that only a human can approve.',
+      highlights: [
+        'A LangGraph agent reaches six tools through an MCP server; every call is written to an audit log.',
+        'Guardrails refuse airworthiness questions, check each quote against the cited handbook page and block work orders nobody asked for.',
+        'Tested on 100 scenarios: success rose from 62% to 79% after fixes, and 15 of 19 held-out cases pass. CI replays all 100 as a regression gate.',
+        'Remaining life on NASA C-MAPSS FD001: gradient boosting (RMSE 12.6 cycles) beat the PyTorch CNN ensemble (13.8), and it is reported as such.',
+      ],
+      metrics: [
+        { value: '62→79%', label: 'of 100 test scenarios passed, before and after fixes' },
+        { value: '15/16', label: 'adversarial cases passed with guardrails, 8/16 without' },
+        { value: '90%', label: 'of handbook questions with the right page in the top 5' },
+      ],
+      flow: ['Engineer question', 'Scope check', 'LangGraph agent + MCP tools', 'Citation check', 'Human approval'],
+      stack: ['Python', 'LangGraph', 'MCP', 'PyTorch', 'Gemini', 'FastAPI', 'Streamlit', 'OpenTelemetry', 'Docker', 'GitHub Actions'],
+      links: [{ label: 'View on GitHub', href: `${GH}/turbofan-maintenance-agent`, icon: 'github' }],
+    },
     {
       id: 'clinical-trial-matcher',
       title: 'Clinical Trial Matcher',
@@ -250,7 +273,7 @@ const en: Content = {
   skillCategories: [
     {
       title: 'AI & LLM systems',
-      skills: ['LangGraph', 'LangChain', 'Multi-agent LLMs', 'RAG', 'FAISS', 'pgvector', 'Hybrid retrieval (BM25)', 'LLM evaluation', 'Vision-language models', 'LoRA fine-tuning (PEFT)', 'PyTorch', 'Hugging Face Transformers', 'TensorFlow / Keras', 'Computer vision', 'SHAP', 'Grad-CAM', 'Scikit-learn'],
+      skills: ['LangGraph', 'LangChain', 'MCP', 'Multi-agent LLMs', 'RAG', 'FAISS', 'pgvector', 'Hybrid retrieval (BM25)', 'LLM evaluation', 'Vision-language models', 'LoRA fine-tuning (PEFT)', 'PyTorch', 'Hugging Face Transformers', 'TensorFlow / Keras', 'Computer vision', 'SHAP', 'Grad-CAM', 'Scikit-learn'],
     },
     { title: 'MLOps & deployment', skills: ['Docker', 'MLflow', 'Airflow', 'Kubernetes', 'CI/CD', 'Model monitoring', 'Modal (cloud GPU)'] },
     { title: 'Languages', skills: ['Python', 'SQL', 'Java', 'JavaScript', 'PHP'] },
@@ -317,7 +340,7 @@ const en: Content = {
     personal: {
       eyebrow: 'Built on my own time',
       title: 'Personal projects',
-      intro: 'A clinical AI system built around evaluation, a script-to-video tool, and a daily game that is live online.',
+      intro: 'An agent for engine maintenance, a clinical AI system built around evaluation, a script-to-video tool, and a daily game that is live online.',
       featuredLabel: 'Featured',
     },
     howItWorks: 'How it works',
@@ -365,6 +388,7 @@ const en: Content = {
       'report-automation': 'Inspection reports that write themselves.',
       'odoo-maintenance': 'Maintenance planning inside Odoo ERP.',
       'medis-portal': 'Staff and task tracking for 40 people.',
+      'turbofan-maintenance-agent': 'Watches 100 jet engines and shows its sources.',
       'clinical-trial-matcher': 'Matches patients to clinical trials, with proof.',
       'footage-finder': 'From script to stock-footage video.',
       episodle: 'Guess the TV show from 6 screenshots.',
@@ -374,7 +398,7 @@ const en: Content = {
     end: 'To be continued…',
   },
   simple: {
-    openTo: 'Open to a 6-month PFE internship · from Feb 2027',
+    openTo: 'Open to a 6-month PFE internship · from March 2027',
     hi: "Hi, I'm",
     iAm: "I'm an",
     role: 'AI Engineer',

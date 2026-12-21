@@ -124,6 +124,22 @@ const DRAWINGS: Record<string, ReactNode> = {
       <path d="M31 36l5 5 8-10M31 54l5 5 8-10M31 72l5 5 8-10M50 39h19M50 57h19M50 75h13" />
     </>
   ),
+  'turbofan-maintenance-agent': (
+    <>
+      <circle className="f1" cx="50" cy="50" r="44" />
+      <circle className="paper" cx="50" cy="50" r="37" />
+      <path className="f2" d="M50 50L44 14h12z" transform="rotate(0 50 50)" />
+      <path className="f2" d="M50 50L44 14h12z" transform="rotate(45 50 50)" />
+      <path className="f2" d="M50 50L44 14h12z" transform="rotate(90 50 50)" />
+      <path className="f2" d="M50 50L44 14h12z" transform="rotate(135 50 50)" />
+      <path className="f2" d="M50 50L44 14h12z" transform="rotate(180 50 50)" />
+      <path className="f2" d="M50 50L44 14h12z" transform="rotate(225 50 50)" />
+      <path className="f2" d="M50 50L44 14h12z" transform="rotate(270 50 50)" />
+      <path className="f2" d="M50 50L44 14h12z" transform="rotate(315 50 50)" />
+      <circle className="paper" cx="50" cy="50" r="10" />
+      <path className="line" d="M50 45c5 0 5 7 0 7" />
+    </>
+  ),
   'clinical-trial-matcher': (
     <>
       <path d="M22 8h28M27 8v27L9 79c-3 8 2 13 9 13h36c7 0 12-5 9-13L45 35V8" />
