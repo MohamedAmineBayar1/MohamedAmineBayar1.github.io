@@ -61,7 +61,6 @@ function er(ctx: Ctx, W: number, t: number) {
   ctx.scale(0.84, 0.84);
   door(ctx);
   ctx.restore();
-  sign(ctx, W / 2, -128, 'EMERGENCY', C.red, '#fff', 146);
 }
 
 function school(ctx: Ctx, W: number, t: number) {
@@ -103,7 +102,6 @@ function school(ctx: Ctx, W: number, t: number) {
   ctx.translate(W / 2, 0);
   door(ctx);
   ctx.restore();
-  sign(ctx, W / 2, -124, 'SCHOOL', C.yellow, C.ink, 118);
 }
 
 function hangar(ctx: Ctx, W: number, t: number) {
@@ -161,7 +159,6 @@ function hangar(ctx: Ctx, W: number, t: number) {
   rect(ctx, 48, -30, 40, 30, C.red, 2);
   rect(ctx, 56, -52, 26, 22, C.blue, 2);
   rect(ctx, W - 90, -36, 44, 36, C.teal, 2);
-  sign(ctx, W / 2, -152, 'HANGAR', C.blue, '#fff', 124);
 }
 
 /** Braille for "library". Each number lists the raised dots, 1 to 6. */
@@ -198,7 +195,6 @@ function library(ctx: Ctx, W: number) {
   ctx.translate(W / 2, 0);
   door(ctx);
   ctx.restore();
-  sign(ctx, W / 2, -143, 'LIBRARY', C.clay, '#fff', 122);
 }
 
 function lab(ctx: Ctx, W: number, t: number) {
@@ -236,14 +232,28 @@ function lab(ctx: Ctx, W: number, t: number) {
   ctx.translate(W / 2, 0);
   door(ctx, C.teal);
   ctx.restore();
-  sign(ctx, W / 2, -122, 'TRIALS LAB', C.teal, '#fff', 138);
 }
 
 /** Highest point above the front wall, for markers. */
 export const TOP: Record<Building['id'], number> = { er: 226, school: 308, hangar: 226, library: 292, lab: 226 };
 
+/** Sign over each door: height, words, board colour, letter colour, width. */
+const SIGNS: Record<Building['id'], [number, string, string, string, number]> = {
+  er: [-128, 'EMERGENCY', C.red, '#fff', 146],
+  school: [-124, 'SCHOOL', C.yellow, C.ink, 118],
+  hangar: [-152, 'HANGAR', C.blue, '#fff', 124],
+  library: [-143, 'LIBRARY', C.clay, '#fff', 122],
+  lab: [-122, 'TRIALS LAB', C.teal, '#fff', 138],
+};
+
+export function drawSign(ctx: Ctx, b: Building) {
+  const [y, label, fill, color, w] = SIGNS[b.id];
+  sign(ctx, (b.w * TILE) / 2, y, label, fill, color, w);
+}
+
 export function drawBuilding(ctx: Ctx, b: Building, t: number) {
   const W = b.w * TILE;
   if (b.id === 'library') library(ctx, W);
   else ({ er, school, hangar, lab })[b.id](ctx, W, t);
+  drawSign(ctx, b);
 }

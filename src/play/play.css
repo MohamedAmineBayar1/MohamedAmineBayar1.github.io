@@ -2,6 +2,16 @@
 
 @theme {
   --font-play: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+  /* Cards, buttons and bubbles; darker at night. */
+  --color-sheet: #ffffff;
+  --color-words: #17161d;
+}
+
+.dark {
+  --color-sheet: #20264f;
+  --color-words: #eef1ff;
+  --color-muted: #aab3d6;
+  --color-cobalt: #8db0ff;
 }
 
 html,
@@ -45,10 +55,21 @@ body,
   box-shadow: 0 0 0 var(--color-ink);
 }
 
+.btn-icon {
+  width: 44px;
+  padding: 0;
+}
+
+/* Focus moved here by code, not by the visitor: no ring needed. */
+.play [tabindex='-1']:focus-visible {
+  outline: none;
+}
+
 .panel {
   border: 3px solid var(--color-ink);
   border-radius: 14px;
-  background: #fff;
+  background: var(--color-sheet);
+  color: var(--color-words);
   box-shadow: 6px 6px 0 var(--color-ink);
 }
 

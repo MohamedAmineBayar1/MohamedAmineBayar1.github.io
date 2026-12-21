@@ -18,6 +18,16 @@ export function drawTree(ctx: Ctx, t: number, seed: number) {
   ctx.restore();
 }
 
+/** Street lamp; the origin is its foot. The light itself is added at night. */
+export function drawLamp(ctx: Ctx) {
+  rect(ctx, -9, -7, 18, 8, C.blue, 2, 2.5);
+  rect(ctx, -3, -58, 6, 52, C.blue, 1, 2.5);
+  poly(ctx, [-9, -62, -12, -82, 12, -82, 9, -62], '#ffeeb0', 3);
+  line(ctx, [0, -82, 0, -62], 2);
+  poly(ctx, [-15, -82, 0, -96, 15, -82], C.blue, 3);
+  rect(ctx, -11, -63, 22, 6, C.blue, 1, 2.5);
+}
+
 /** Clay pot with a plant; the origin is its foot. */
 export function drawPot(ctx: Ctx, seed: number) {
   for (const a of [-0.7, 0, 0.7]) {

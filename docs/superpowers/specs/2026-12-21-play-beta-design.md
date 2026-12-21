@@ -43,3 +43,11 @@ readable, focusable and selectable. A game engine (Phaser) was ruled out: about 
   and badge clicks jump instead of walking.
 - The Medis internship is left out, as in the current CV.
 - `npm run lint`, `npm test`, `npm run build` pass. Other pages render as before.
+
+## Update after Amine's first play (2026-12-21)
+
+- The ER challenge is removed; the ER is a project building like the others.
+- The character has Amine's real dark curls instead of the blue braids.
+- Calm lofi music, generated with Web Audio. On by default, but it starts with the first tap or key
+  because browsers block sound before that; a mute button is always visible and remembered.
+- Day and night, sharing the site's light/dark setting (`theme`).

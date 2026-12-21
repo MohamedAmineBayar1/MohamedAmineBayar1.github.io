@@ -30,9 +30,9 @@ export default function Finale({ onResume, onContact, onClose }: { onResume: () 
           I'm looking for a 6-month end-of-studies internship in AI engineering from {en.availability.start}. Shall we talk?
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <button type="button" className="btn bg-sticker" onClick={onContact}><Mail className="h-4 w-4" aria-hidden /> Write to me</button>
+          <button type="button" className="btn bg-sticker text-ink" onClick={onContact}><Mail className="h-4 w-4" aria-hidden /> Write to me</button>
           <button type="button" className="btn bg-manga text-white" onClick={onResume}><FileText className="h-4 w-4" aria-hidden /> View CV</button>
-          <button type="button" className="btn bg-white" onClick={onClose}>Keep exploring</button>
+          <button type="button" className="btn bg-sheet text-words" onClick={onClose}>Keep exploring</button>
         </div>
       </div>
     </div>

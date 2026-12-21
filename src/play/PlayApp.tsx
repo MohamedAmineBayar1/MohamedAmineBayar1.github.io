@@ -7,8 +7,9 @@ import { Badges, TopBar } from './Hud';
 import PlaceCard from './PlaceCard';
 import { PLACES, cardSide, placeById } from './places';
 import Town, { type TownHandle } from './Town';
+import { useMusic } from './music';
+import { useTheme } from '../useTheme';
 import type { PlaceId } from './world';
-import Shift from './er/Shift';
 
 const touch = matchMedia('(pointer: coarse)').matches;
 const pageTitle = () => 'Play my portfolio · Amine Bayar';
@@ -30,10 +31,12 @@ export default function PlayApp() {
   const [open, setOpen] = useState<PlaceId | null>(null);
   const [near, setNear] = useState<PlaceId | null>(null);
   const [walked, setWalked] = useState(false);
-  const [shift, setShift] = useState(false);
   const [finale, setFinale] = useState<'waiting' | 'shown' | 'done'>('waiting');
   const [popup, setPopup] = useState<'cv' | 'email' | null>(null);
   const reduced = useReducedMotion();
+  const { theme, toggle: toggleNight } = useTheme();
+  const night = theme === 'dark';
+  const music = useMusic(night);
   const town = useRef<TownHandle>(null);
   const bubble = useRef<HTMLDivElement>(null);
 
@@ -45,10 +48,7 @@ export default function PlayApp() {
     setOpen(id);
     setVisited((v) => new Set(v).add(id));
   };
-  const leave = useCallback(() => {
-    setOpen(null);
-    setShift(false);
-  }, []);
+  const leave = useCallback(() => setOpen(null), []);
 
   // The celebration waits until the last card is closed.
   useEffect(() => {
@@ -57,23 +57,23 @@ export default function PlayApp() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || popup || shift) return;
+      if (e.key !== 'Escape' || popup) return;
       if (open) leave();
       else if (finale === 'shown') setFinale('done');
     };
     // Capture: runs before a popup's own Escape handler, while we still know it is open.
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [popup, shift, open, finale, leave]);
+  }, [popup, open, finale, leave]);
 
   const busy = open !== null || finale === 'shown' || popup !== null;
-  const side = open && !shift ? cardSide(open) : null;
+  const side = open ? cardSide(open) : null;
   const hint = !walked ? 'hello' : near && !busy ? 'door' : null;
 
   return (
     <LangProvider fixedLang="en" title={pageTitle}>
-      <div className="play fixed inset-0 overflow-hidden bg-[#a7cf5b] font-play text-ink">
-        <TopBar onResume={showCv} onContact={showEmail} />
+      <div className="play fixed inset-0 overflow-hidden bg-[#a7cf5b] font-play text-words">
+        <TopBar onResume={showCv} onContact={showEmail} music={music.on} onMusic={music.toggle} night={night} onNight={toggleNight} />
         <main>
           <Town
             ref={town}
@@ -81,6 +81,7 @@ export default function PlayApp() {
             paused={busy}
             card={side}
             reduced={reduced}
+            night={night}
             visited={visited}
             onNear={setNear}
             onEnter={enter}
@@ -90,7 +91,7 @@ export default function PlayApp() {
             }}
           />
           <div ref={bubble} className={`pointer-events-none absolute left-0 top-0 w-max max-w-[17rem] ${hint && !busy ? '' : 'invisible'}`}>
-            <div className="rounded-2xl border-[3px] border-ink bg-white px-4 py-2.5 text-center leading-snug">
+            <div className="rounded-2xl border-[3px] border-ink bg-sheet px-4 py-2.5 text-center leading-snug">
               {hint === 'door' && near ? (
                 <p className="font-semibold">{touch ? 'Tap the building to enter' : 'Press the up arrow to enter'}: {placeById(near).name}</p>
               ) : (
@@ -101,12 +102,11 @@ export default function PlayApp() {
               )}
             </div>
             <svg viewBox="0 0 24 16" className="mx-auto -mt-[3px] block h-4 w-6" aria-hidden>
-              <path d="M2 0L12 14L22 0" fill="#fff" stroke="#17161d" strokeWidth="3" />
+              <path d="M2 0L12 14L22 0" fill="var(--color-sheet)" stroke="#17161d" strokeWidth="3" />
             </svg>
           </div>
-          {!shift && <Badges card={side} visited={visited} onGo={(id) => town.current?.goTo(id)} />}
-          {open && !shift && <PlaceCard id={open} onClose={leave} onPlay={() => setShift(true)} />}
-          {shift && <Shift paused={popup !== null} reduced={reduced} onLeave={leave} />}
+          <Badges card={side} visited={visited} onGo={(id) => town.current?.goTo(id)} />
+          {open && <PlaceCard id={open} onClose={leave} />}
           {finale === 'shown' && !open && <Finale onResume={showCv} onContact={showEmail} onClose={() => setFinale('done')} />}
         </main>
         <ResumeModal isOpen={popup === 'cv'} onClose={closePopup} />

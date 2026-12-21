@@ -27,7 +27,8 @@ click on a page corner, in black and white or in color. Code in `src/book/`; the
 
 ## Playable beta: `/play/`
 
-A small town to walk through, where each building is a project, plus a 60-second ER challenge.
+A small town to walk through, where each building is a project, with day and night and
+generated lofi music (`music.ts`).
 Code in `src/play/`; project text comes from `src/i18n/en.ts`. Not linked from the homepage yet.
 
 ## Deploy

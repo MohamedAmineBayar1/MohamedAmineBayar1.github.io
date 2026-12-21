@@ -46,6 +46,11 @@ export const POTS: [number, number][] = [
   [17, 8], [26, 8], [3, 20], [12, 20], [31, 20], [40, 20], [19, 23], [25, 23],
 ];
 
+/** Street lamps, lit at night. */
+export const LAMPS: [number, number][] = [
+  [13, 12], [31, 12], [19, 19], [24, 19], [14, 19], [30, 19], [16, 23], [28, 23], [28, 8],
+];
+
 const solid = new Uint8Array(COLS * ROWS);
 const block = (col: number, row: number, w = 1, h = 1) => {
   for (let r = row; r < row + h; r++) for (let c = col; c < col + w; c++) solid[r * COLS + c] = 1;
@@ -55,7 +60,7 @@ block(0, 0, 1, ROWS);
 block(COLS - 1, 0, 1, ROWS);
 block(0, SEA_ROW, COLS, ROWS - SEA_ROW);
 [...BUILDINGS, JAR, AMBULANCE].forEach((b) => block(b.col, b.row, b.w, b.h));
-[...TREES, ...POTS].forEach(([c, r]) => block(c, r));
+[...TREES, ...POTS, ...LAMPS].forEach(([c, r]) => block(c, r));
 
 const solidTile = (c: number, r: number) => c < 0 || r < 0 || c >= COLS || r >= ROWS || solid[r * COLS + c] === 1;
 

@@ -1,11 +1,12 @@
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react';
-import { AMBULANCE, BUILDINGS, JAR, POTS, START, TILE, TREES, WORLD_H, WORLD_W, buildingAt, doorOf, findPath, moveBy, placeAt, type PlaceId, type Point } from './world';
+import { AMBULANCE, BUILDINGS, JAR, LAMPS, POTS, START, TILE, TREES, WORLD_H, WORLD_W, buildingAt, doorOf, findPath, moveBy, placeAt, type PlaceId, type Point } from './world';
 import type { Side } from './places';
 import { TOP, drawBuilding } from './draw/buildings';
 import { drawGround, drawWaves } from './draw/ground';
 import { drawHero, type Facing } from './draw/hero';
 import type { Ctx } from './draw/ink';
-import { drawAmbulance, drawBoat, drawCat, drawJar, drawMarker, drawPot, drawTree } from './draw/props';
+import { drawNight } from './draw/night';
+import { drawAmbulance, drawBoat, drawCat, drawJar, drawLamp, drawMarker, drawPot, drawTree } from './draw/props';
 
 export interface TownHandle {
   goTo: (id: PlaceId) => void;
@@ -18,6 +19,7 @@ interface Props {
   /** A card covers part of the view, so the camera leaves room for it. */
   card: Side | null;
   reduced: boolean;
+  night: boolean;
   visited: ReadonlySet<PlaceId>;
   /** The door the character stands at, or null. */
   onNear: (id: PlaceId | null) => void;
@@ -213,11 +215,10 @@ export default function Town(props: Props) {
         add(x + W / 2, y, W / 2 + 40, 330, () => {
           ctx.translate(-W / 2, 0);
           drawBuilding(ctx, b, t);
-          ctx.translate(W / 2, -TOP[b.id] - 12);
-          drawMarker(ctx, t, latest.current.visited.has(b.id));
         });
       }
       TREES.forEach(([c, r], i) => add((c + 0.5) * TILE, (r + 0.8) * TILE, 60, 100, () => drawTree(ctx, t, i)));
+      LAMPS.forEach(([c, r]) => add((c + 0.5) * TILE, (r + 0.85) * TILE, 30, 110, () => drawLamp(ctx)));
       POTS.forEach(([c, r], i) => add((c + 0.5) * TILE, (r + 0.85) * TILE, 30, 60, () => drawPot(ctx, i)));
       add((JAR.col + 1) * TILE, (JAR.row + 2) * TILE - 6, 70, 190, () => drawJar(ctx, t));
       add(AMBULANCE.col * TILE, (AMBULANCE.row + 1) * TILE, 130, 90, () => drawAmbulance(ctx, t, latest.current.reduced));
@@ -230,6 +231,9 @@ export default function Town(props: Props) {
         drawHero(ctx, game.facing, game.walk, game.moving);
       });
       items.sort((a, b) => a.y - b.y).forEach((i) => i.paint());
+      if (dusk > 0) drawNight(ctx, dusk, t, { ...cam, w, h }, game.pos);
+      // Markers go last, so they stay bright at night.
+      for (const b of BUILDINGS) at((b.col + b.w / 2) * TILE, (b.row + b.h) * TILE - TOP[b.id] - 12, () => drawMarker(ctx, t, latest.current.visited.has(b.id)));
 
       const bubble = (latest.current.bubble as { current: HTMLDivElement | null }).current;
       if (bubble) {
@@ -240,11 +244,14 @@ export default function Town(props: Props) {
     };
 
     let last = performance.now();
+    let dusk = latest.current.night ? 1 : 0;
     let clock = 0;
     let frame = requestAnimationFrame(function loop(now) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       if (!latest.current.reduced) clock += dt;
+      const aim = latest.current.night ? 1 : 0;
+      dusk = latest.current.reduced ? aim : clamp(dusk + Math.sign(aim - dusk) * dt * 1.4, 0, 1);
       update(dt);
       render(clock);
       frame = requestAnimationFrame(loop);

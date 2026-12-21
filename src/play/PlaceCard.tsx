@@ -1,26 +1,25 @@
-import { useEffect, useRef, type ReactNode } from 'react';
-import { ExternalLink, Github, Play, X } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { ExternalLink, Github, X } from 'lucide-react';
 import en from '../i18n/en';
 import type { Project } from '../types/portfolio';
 import { LOOK } from './Hud';
 import { EDUCATION, EXPERIENCES, cardSide, placeById } from './places';
 import type { PlaceId } from './world';
 
-export function ProjectLinks({ project }: { project: Project }) {
+function ProjectLinks({ project }: { project: Project }) {
   return project.links?.map((l) => (
-    <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="btn bg-white">
+    <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="btn bg-sheet text-words">
       {l.icon === 'github' ? <Github className="h-4 w-4" aria-hidden /> : <ExternalLink className="h-4 w-4" aria-hidden />}
       {l.label}
     </a>
   ));
 }
 
-function ProjectBody({ project, action }: { project: Project; action?: ReactNode }) {
+function ProjectBody({ project }: { project: Project }) {
   return (
     <>
       <p className="mt-2 text-[1.05rem] leading-relaxed">{project.summary}</p>
-      {action}
-      <dl className="mt-5 divide-y-2 divide-ink/10 border-y-2 border-ink/10">
+      <dl className="mt-5 divide-y-2 divide-current/15 border-y-2 border-current/15">
         {project.metrics.map((m) => (
           <div key={m.label} className="grid grid-cols-[8.5rem_1fr] items-center gap-3 py-2">
             <dt className="order-2 leading-snug">{m.label}</dt>
@@ -70,11 +69,10 @@ function SchoolBody() {
 interface Props {
   id: PlaceId;
   onClose: () => void;
-  onPlay: () => void;
 }
 
 /** What is inside a building. A side panel on wide screens, a sheet from the bottom on phones. */
-export default function PlaceCard({ id, onClose, onPlay }: Props) {
+export default function PlaceCard({ id, onClose }: Props) {
   const place = placeById(id);
   const { icon: Icon, color } = LOOK[id];
   const card = useRef<HTMLElement>(null);
@@ -91,7 +89,7 @@ export default function PlaceCard({ id, onClose, onPlay }: Props) {
       aria-labelledby="place-title"
       className={`slide-in panel fixed inset-x-2 bottom-2 z-30 max-h-[68dvh] overflow-y-auto overscroll-contain outline-none sm:inset-x-auto sm:bottom-5 sm:top-24 sm:max-h-none sm:w-[27rem] ${cardSide(id) === 'left' ? 'sm:left-5' : 'sm:right-5'}`}
     >
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b-[3px] border-ink px-4 py-1.5" style={{ background: color }}>
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b-[3px] border-ink px-4 py-1.5 text-ink" style={{ background: color }}>
         <p className="flex items-center gap-2 font-semibold"><Icon className="h-5 w-5" aria-hidden /> {place.name}</p>
         <button type="button" onClick={onClose} aria-label="Close and go back to the town" className="-mr-2 grid h-11 w-11 cursor-pointer place-items-center">
           <X className="h-6 w-6" aria-hidden />
@@ -99,16 +97,7 @@ export default function PlaceCard({ id, onClose, onPlay }: Props) {
       </div>
       <div className="p-4 sm:p-5">
         <h2 id="place-title" className="text-3xl leading-tight">{place.project?.title ?? 'Where I learned and worked'}</h2>
-        {place.project ? (
-          <ProjectBody
-            project={place.project}
-            action={id === 'er' && (
-              <button type="button" className="btn mt-4 w-full bg-sticker text-lg" onClick={onPlay}>
-                <Play className="h-5 w-5 fill-current" aria-hidden /> Run the ER for 60 seconds
-              </button>
-            )}
-          />
-        ) : <SchoolBody />}
+        {place.project ? <ProjectBody project={place.project} /> : <SchoolBody />}
       </div>
     </section>
   );
