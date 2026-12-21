@@ -146,7 +146,8 @@ export default function OrbitApp() {
 
   const onStageClick = (e: MouseEvent) => {
     if (flat || (e.target as Element).closest('a, button, .below')) return;
-    const i = scene.current?.pick(e.clientX, e.clientY) ?? -1;
+    const under = scene.current?.pick(e.clientX, e.clientY) ?? -1;
+    const i = under >= 0 ? under : hover; // what the label promises, a click does
     if (i < 0) return;
     if (inGallery && i !== active) go(i);
     else show(i);

@@ -8,7 +8,7 @@ export const VIEW_DISTANCE = 1400;
 /** Card height divided by width. */
 export const CARD_RATIO = 840 / 1280;
 /** Portrait width divided by height. */
-export const PORTRAIT_RATIO = 896 / 1200;
+export const PORTRAIT_RATIO = 1122 / 1322;
 
 export interface Pose {
   x: number;
@@ -49,7 +49,7 @@ export function placeOf(stops: number, count: number) {
 }
 
 export function portraitBox(v: Size) {
-  const h = isNarrow(v) ? Math.min(v.h - 130, v.w * 1.5) : Math.min(v.h * 0.8, v.w * 1.2);
+  const h = isNarrow(v) ? Math.min(v.h - 130, v.w * 1.47) : Math.min(v.h * 0.83, v.w * 0.73);
   return { w: h * PORTRAIT_RATIO, h, top: v.h - h };
 }
 
@@ -69,7 +69,7 @@ export function ring(v: Size, sway = STILL) {
     rx,
     rz: rx * 0.62,
     // On a phone the front cards stop just above the words at the bottom.
-    cy: narrow ? Math.min(v.h * 0.23, v.h / 2 - 215) - v.h * 0.1 : v.h * 0.066,
+    cy: narrow ? Math.min(v.h * 0.23, v.h / 2 - 215) - v.h * 0.1 : v.h * 0.078,
     /** The front of the ring hangs lower than the back. */
     drop: v.h * ((narrow ? 0.1 : 0.125) + sway.y * 0.016),
     /** The whole ring leans: right side lower than the left, away from the headline. */

@@ -84,6 +84,7 @@ in vec2 vUv;
 uniform sampler2D uTex, uMask;
 uniform vec2 uRes;
 uniform float uBloom, uAlpha, uDark;
+uniform vec2 uLow; // where the shirt starts and stops sinking into the page
 out vec4 o;
 ${NOISE}
 void main() {
@@ -97,11 +98,12 @@ void main() {
   l = pow(l, 1.12);
   vec3 grey = mix(vec3(l * 1.02), vec3(l * .90, l * .96, l * 1.08), uDark);
   // The shoulders sink into the background so the words on top stay readable.
-  float low = smoothstep(.46, .88, vUv.y);
+  float low = smoothstep(uLow.x, uLow.y, vUv.y);
   grey = mix(grey, mix(vec3(.95), vec3(.045, .055, .08), uDark), low * mix(.85, .84, uDark));
-  c = mix(c, mix(vec3(1.), vec3(.03), uDark), low * .5);
+  c = mix(c, mix(vec3(1.), vec3(.035, .045, .07), uDark), low * mix(.5, .82, uDark));
   vec3 rgb = mix(grey, c, show);
-  float a = t.a * uAlpha;
+  // The photo stops at the sleeves, so the bottom melts into the page.
+  float a = t.a * uAlpha * (1. - .85 * smoothstep(.74, .98, vUv.y));
   o = vec4(rgb * a, a);
 }`;
 

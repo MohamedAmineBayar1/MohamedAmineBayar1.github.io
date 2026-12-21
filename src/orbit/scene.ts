@@ -129,7 +129,7 @@ export class Scene {
         const b = portraitBox(this.view);
         const u = (x - (this.view.w - b.w) / 2) / b.w;
         const v = (y - b.top) / b.h;
-        if (this.stops < 0.3 && ((u > 0.24 && u < 0.76 && v > 0.12 && v < 0.62) || (u > 0.1 && u < 0.9 && v >= 0.62))) return -1;
+        if (this.stops < 0.3 && ((u > 0.14 && u < 0.86 && v > 0.08 && v < 0.6) || (u > 0.06 && u < 0.94 && v >= 0.6))) return -1;
       } else if (this.poses[n].alpha > 0.3 && this.shown[n] > 0.5 && hits(this.view, this.poses[n], x, y)) return n;
     }
     return -1;
@@ -550,6 +550,9 @@ export class Scene {
     const pose: Pose = { x: this.tilt.x * -9, y: b.top + b.h / 2 - this.view.h / 2 + rise + 6, z: 0, w: b.w * 1.02, rx: 0, ry: 0, rz: 0, bend: 0, alpha: 1 };
     this.place(u, pose, b.h * 1.02);
     gl.uniform1f(u.uBloom, this.faceBloom);
+    // On a phone the words cover the bottom 150 px, so the shirt has to be out of the way by then.
+    if (isNarrow(this.view)) gl.uniform2f(u.uLow, Math.max(0.55, 1 - 235 / b.h), Math.max(0.7, 1 - 140 / b.h));
+    else gl.uniform2f(u.uLow, 0.58, 0.86);
     gl.uniform1f(u.uAlpha, alpha);
     gl.uniform1f(u.uDark, dark);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, (COLS + 1) * 2);
