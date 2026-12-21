@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { Music, VolumeX } from 'lucide-react';
 
 interface Props {
@@ -11,24 +11,71 @@ interface Props {
   onVolume: (volume: number) => void;
 }
 
-/** Music button with a small panel under it: a volume slider and mute. */
+/** Long enough to cross the gap between the button and the panel. */
+const LINGER = 300;
+
+/**
+ * Music button with a small panel under it: a volume slider and mute. With a mouse, hovering shows
+ * the panel and a click mutes; by touch or keyboard, the button opens and closes the panel.
+ */
 export default function VolumeControl({ on, volume, open, onOpen, onToggle, onVolume }: Props) {
   const box = useRef<HTMLDivElement>(null);
+  const leaving = useRef(0);
+  const mouse = useRef(false);
   const Icon = on ? Music : VolumeX;
   const percent = on ? Math.round(volume * 100) : 0;
+
+  const stay = () => window.clearTimeout(leaving.current);
+  const leave = useCallback(() => {
+    window.clearTimeout(leaving.current);
+    leaving.current = window.setTimeout(() => onOpen(false), LINGER);
+  }, [onOpen]);
+  useEffect(() => () => window.clearTimeout(leaving.current), []);
 
   useEffect(() => {
     if (!open) return;
     const outside = (e: PointerEvent) => {
       if (!box.current?.contains(e.target as Node)) onOpen(false);
     };
+    // A slider drag may end with the mouse outside the panel.
+    const drop = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' && !box.current?.contains(document.elementFromPoint(e.clientX, e.clientY))) leave();
+    };
     window.addEventListener('pointerdown', outside, true);
-    return () => window.removeEventListener('pointerdown', outside, true);
-  }, [open, onOpen]);
+    window.addEventListener('pointerup', drop);
+    return () => {
+      window.removeEventListener('pointerdown', outside, true);
+      window.removeEventListener('pointerup', drop);
+    };
+  }, [open, onOpen, leave]);
 
   return (
-    <div ref={box} className="relative">
-      <button type="button" className="btn btn-icon bg-sheet text-words" onClick={() => onOpen(!open)} aria-expanded={open} aria-label="Music volume" title="Music volume">
+    <div
+      ref={box}
+      className="relative"
+      onPointerEnter={(e) => {
+        if (e.pointerType !== 'mouse') return;
+        stay();
+        if (!e.buttons) onOpen(true);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === 'mouse' && !e.buttons) leave();
+      }}
+    >
+      <button
+        type="button"
+        className="btn btn-icon bg-sheet text-words"
+        onPointerDown={(e) => {
+          mouse.current = e.pointerType === 'mouse';
+        }}
+        onClick={(e) => {
+          // A click without a pointer (detail 0) comes from the keyboard.
+          if (mouse.current && e.detail > 0) onToggle();
+          else onOpen(!open);
+        }}
+        aria-expanded={open}
+        aria-label="Music volume"
+      >
         <Icon className="h-5 w-5" aria-hidden />
       </button>
       {open && (
