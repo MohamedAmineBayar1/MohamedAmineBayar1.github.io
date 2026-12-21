@@ -43,3 +43,26 @@
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
 }
+
+/* Welcome popup. It takes focus itself on opening, so no outline; its buttons keep theirs. */
+.welcome:focus-visible {
+  outline: none;
+}
+
+.welcome::backdrop {
+  background: rgba(11, 13, 18, 0.6);
+  backdrop-filter: blur(6px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .welcome {
+    animation: welcome-in 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+}
+
+@keyframes welcome-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}

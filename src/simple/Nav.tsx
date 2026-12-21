@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { Gamepad2, Menu, Moon, Sun, X } from 'lucide-react';
 import { PERSONAL_INFO } from '../data/portfolioData';
 import { useLang, type Lang } from '../i18n';
 import { useTheme } from '../useTheme';
@@ -16,14 +16,14 @@ export default function Nav({ onContact }: { onContact: () => void }) {
   return (
     <header className="sticky top-3 z-40 px-3 pt-3 md:top-4 md:pt-4">
       <div className="card mx-auto flex max-w-5xl items-center justify-between gap-3 !rounded-2xl py-2.5 pr-2.5 pl-3 md:pl-4">
-        <a href="#home" className="focus-ring flex items-center gap-2.5 rounded-xl">
+        <a href="#home" aria-label={PERSONAL_INFO.shortName} className="focus-ring flex items-center gap-2.5 rounded-xl">
           <span className="grid h-9 w-9 place-items-center rounded-xl bg-accent text-sm font-bold tracking-tight text-white">
             AB
           </span>
-          <span className="text-lg font-semibold tracking-tight">{PERSONAL_INFO.shortName}</span>
+          <span className="hidden text-lg font-semibold min-[440px]:inline tracking-tight">{PERSONAL_INFO.shortName}</span>
         </a>
 
-        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {LINKS.map((id) => (
             <a
               key={id}
@@ -46,6 +46,15 @@ export default function Nav({ onContact }: { onContact: () => void }) {
           >
             {theme === 'dark' ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
           </button>
+          <a
+            href="/play/"
+            aria-label={s.game.navLabel}
+            title={s.game.navLabel}
+            className="focus-ring inline-flex h-10 items-center gap-2 rounded-xl bg-solid px-3.5 text-[15px] font-medium text-on-solid transition-transform hover:-translate-y-0.5"
+          >
+            <Gamepad2 className="h-[18px] w-[18px]" aria-hidden />
+            <span className="hidden min-[360px]:inline">{s.game.nav}</span>
+          </a>
           <button
             type="button"
             onClick={onContact}
@@ -59,7 +68,7 @@ export default function Nav({ onContact }: { onContact: () => void }) {
             aria-expanded={open}
             aria-controls="simple-menu"
             aria-label={open ? c.ui.closeMenu : c.ui.openMenu}
-            className="focus-ring grid h-9 w-9 cursor-pointer place-items-center rounded-full hover:bg-page md:hidden"
+            className="focus-ring grid h-9 w-9 cursor-pointer place-items-center rounded-full hover:bg-page lg:hidden"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -67,7 +76,7 @@ export default function Nav({ onContact }: { onContact: () => void }) {
       </div>
 
       {open && (
-        <nav id="simple-menu" aria-label={s.menu} className="card mx-auto mt-2 max-w-5xl !rounded-2xl p-2 md:hidden">
+        <nav id="simple-menu" aria-label={s.menu} className="card mx-auto mt-2 max-w-5xl !rounded-2xl p-2 lg:hidden">
           {[...LINKS, 'contact' as const].map((id) => (
             <a
               key={id}

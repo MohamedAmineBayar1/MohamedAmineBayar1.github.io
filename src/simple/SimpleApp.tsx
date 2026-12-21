@@ -4,6 +4,7 @@ import { LangProvider } from '../i18n';
 import ResumeModal from '../components/ResumeModal';
 import EmailModal from '../components/EmailModal';
 import Nav from './Nav';
+import Welcome from './Welcome';
 import Hero from './Hero';
 import Projects from './Projects';
 import Experience from './Experience';
@@ -30,6 +31,7 @@ export default function SimpleApp() {
             <Contact onOpenResume={openResume} onContact={openEmail} />
           </main>
         </div>
+        <Welcome />
         <ResumeModal isOpen={resumeOpen} onClose={() => setResumeOpen(false)} />
         <EmailModal isOpen={emailOpen} onClose={() => setEmailOpen(false)} />
       </MotionConfig>

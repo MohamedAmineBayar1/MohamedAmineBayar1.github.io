@@ -30,7 +30,8 @@ click on a page corner, in black and white or in color. Code in `src/book/`; the
 A small Japanese town in cherry blossom season to walk through, where each building is a project, with day and night and
 "Sakura Sakura" played live by code (`music.ts`). Tour stops are in `tour.ts`, hidden paper cranes and their facts in
 `surprises.ts`.
-Code in `src/play/`; project text comes from `src/i18n/en.ts`. Not linked from the homepage yet.
+Code in `src/play/`; project text comes from `src/i18n/en.ts`. The homepage offers it in a welcome popup
+(`src/simple/Welcome.tsx`, once per browser tab) and with a Play button in its top bar.
 
 ## Deploy
 

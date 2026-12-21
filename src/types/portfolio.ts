@@ -161,6 +161,8 @@ export interface Content {
     languagesTitle: string;
     contactTitle: string;
     menu: string;
+    /** The welcome popup and the Play button that lead to /play/. */
+    game: Record<'title' | 'body' | 'play' | 'skip' | 'later' | 'nav' | 'navLabel', string>;
     nav: Record<'home' | 'projects' | 'experience' | 'skills' | 'contact', string>;
   };
   book: { contents: string; prev: string; next: string; page: string; turnHint: string };
