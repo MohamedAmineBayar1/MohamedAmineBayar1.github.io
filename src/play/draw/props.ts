@@ -99,6 +99,39 @@ export function drawCat(ctx: Ctx, t: number, coat: string) {
   for (const x of [-4, 4]) blink ? line(ctx, [x - 2, -26, x + 2, -26], 1.6) : circle(ctx, x, -26, 1.7, C.ink, 0);
 }
 
+/** A hidden orange; it bobs so a sharp eye can spot it. */
+export function drawOrange(ctx: Ctx, t: number, seed: number) {
+  ctx.fillStyle = tone(ctx);
+  ctx.beginPath();
+  ctx.ellipse(2, 0, 10, 4, 0, 0, Math.PI * 2);
+  ctx.fill();
+  const y = -13 - Math.abs(Math.sin(t * 2.4 + seed)) * 6;
+  circle(ctx, 0, y, 10, C.orange, 3);
+  circle(ctx, -3, y - 3, 2.6, '#ffd9a8', 0);
+  ctx.beginPath();
+  ctx.ellipse(5, y - 12, 6, 3, -0.5, 0, Math.PI * 2);
+  ink(ctx, C.leaf, 2);
+}
+
+/** Hearts rising from a petted cat; `age` runs from 0 to 1. */
+export function drawHearts(ctx: Ctx, age: number) {
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, (1 - age) * 2.5);
+  for (const [i, x] of [-13, 2, 15].entries()) {
+    const s = 0.8 + i * 0.12;
+    ctx.save();
+    ctx.translate(x + Math.sin(age * 9 + i * 2) * 4, -44 - age * (40 + i * 12) - i * 5);
+    ctx.scale(s, s);
+    ctx.beginPath();
+    ctx.moveTo(0, 7);
+    ctx.bezierCurveTo(-13, -3, -7, -12, 0, -5);
+    ctx.bezierCurveTo(7, -12, 13, -3, 0, 7);
+    ink(ctx, C.red, 2.4);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
 /** A fishing boat; the origin is on the waterline. */
 export function drawBoat(ctx: Ctx, t: number, hull: string) {
   ctx.save();

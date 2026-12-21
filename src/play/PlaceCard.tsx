@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { ExternalLink, Github, X } from 'lucide-react';
 import en from '../i18n/en';
 import type { Project } from '../types/portfolio';
+import Exhibit from './Exhibit';
 import { LOOK } from './Hud';
 import { EDUCATION, EXPERIENCES, cardSide, placeById } from './places';
 import type { PlaceId } from './world';
@@ -68,11 +69,12 @@ function SchoolBody() {
 
 interface Props {
   id: PlaceId;
+  reduced: boolean;
   onClose: () => void;
 }
 
 /** What is inside a building. A side panel on wide screens, a sheet from the bottom on phones. */
-export default function PlaceCard({ id, onClose }: Props) {
+export default function PlaceCard({ id, reduced, onClose }: Props) {
   const place = placeById(id);
   const { icon: Icon, color } = LOOK[id];
   const card = useRef<HTMLElement>(null);
@@ -97,6 +99,7 @@ export default function PlaceCard({ id, onClose }: Props) {
       </div>
       <div className="p-4 sm:p-5">
         <h2 id="place-title" className="text-3xl leading-tight">{place.project?.title ?? 'Where I learned and worked'}</h2>
+        <Exhibit key={id} id={id} reduced={reduced} />
         {place.project ? <ProjectBody project={place.project} /> : <SchoolBody />}
       </div>
     </section>

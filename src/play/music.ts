@@ -28,6 +28,8 @@ export interface Player {
   /** Schedules bar number `bar` to start at time `t`. */
   bar: (bar: number, t: number) => void;
   volume: (level: number, t: number) => void;
+  /** A small rising phrase for a nice surprise. */
+  chime: (t: number) => void;
   /** Night is a little darker and softer. */
   night: (on: boolean, t: number) => void;
 }
@@ -151,6 +153,7 @@ export function createPlayer(ctx: BaseAudioContext): Player {
         }
       }
     },
+    chime: (t) => [76, 79, 84].forEach((n, i) => keys(n, t + i * 0.09, 0.9, 0.11, true)),
     volume: (level, t) => master.gain.setTargetAtTime(level * LEVEL, t, 0.25),
     night: (on, t) => tape.frequency.setTargetAtTime(on ? 1700 : 3200, t, 0.6),
   };
@@ -231,5 +234,10 @@ export function useMusic(night: boolean) {
       return !v;
     });
   }, []);
-  return { on, toggle };
+  /** Heard only while the music is on. */
+  const chime = useCallback(() => {
+    const a = audio.current;
+    if (live.current && a) a.player.chime(a.ctx.currentTime + 0.02);
+  }, []);
+  return { on, toggle, chime };
 }

@@ -1,4 +1,4 @@
-import { BookOpen, FileText, FlaskConical, GraduationCap, HeartPulse, LogOut, Mail, Moon, Music, Plane, Sun, VolumeX, type LucideIcon } from 'lucide-react';
+import { BookOpen, FileText, FlaskConical, Footprints, GraduationCap, HeartPulse, LogOut, Mail, Moon, Music, Plane, Sun, VolumeX, type LucideIcon } from 'lucide-react';
 import { PLACES, type Side } from './places';
 import type { PlaceId } from './world';
 
@@ -18,8 +18,9 @@ interface TopBarProps {
   onMusic: () => void;
   night: boolean;
   onNight: () => void;
+  onTour: () => void;
 }
-export function TopBar({ onResume, onContact, music, onMusic, night, onNight }: TopBarProps) {
+export function TopBar({ onResume, onContact, music, onMusic, night, onNight, onTour }: TopBarProps) {
   const round = 'btn btn-icon bg-sheet text-words';
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-start justify-between gap-2 p-2.5 sm:p-4 *:pointer-events-auto">
@@ -28,8 +29,11 @@ export function TopBar({ onResume, onContact, music, onMusic, night, onNight }: 
         <p className="-mt-0.5 text-sm">AI Engineer · playable beta</p>
       </div>
       <h1 className="sr-only sm:hidden">Amine Bayar, AI Engineer: playable portfolio, beta</h1>
-      <div className="pointer-events-none flex flex-1 flex-col-reverse items-end gap-2.5 sm:flex-none lg:flex-row *:pointer-events-auto">
-        <div className="flex gap-2">
+      <div className="pointer-events-none flex flex-1 flex-col-reverse items-end gap-2.5 sm:flex-none xl:flex-row *:pointer-events-auto">
+        <div className="flex w-full gap-2 sm:w-auto">
+          <button type="button" className="btn mr-auto bg-sticker px-2.5 text-[0.95rem] text-ink sm:px-4 sm:text-base" onClick={onTour}>
+            <Footprints className="h-4 w-4" aria-hidden /> 30-second tour
+          </button>
           <button type="button" className={round} onClick={onMusic} title={music ? 'Mute music' : 'Play music'} aria-label={music ? 'Mute music' : 'Play music'}>
             {music ? <Music className="h-5 w-5" aria-hidden /> : <VolumeX className="h-5 w-5" aria-hidden />}
           </button>

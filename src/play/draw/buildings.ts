@@ -164,7 +164,7 @@ function hangar(ctx: Ctx, W: number, t: number) {
 /** Braille for "library". Each number lists the raised dots, 1 to 6. */
 const BRAILLE = ['123', '24', '12', '1235', '1', '1235', '13456'];
 
-function library(ctx: Ctx, W: number) {
+function library(ctx: Ctx, W: number, t: number) {
   // Dome behind the parapet
   ctx.beginPath();
   ctx.ellipse(W / 2, -168, 76, 72, 0, Math.PI, 0);
@@ -186,7 +186,9 @@ function library(ctx: Ctx, W: number) {
   });
   // Giant books as pillars
   const books = [[18, 24, 78, C.blue], [44, 20, 66, C.yellow], [66, 26, 82, C.red], [W - 92, 24, 80, C.teal], [W - 66, 22, 66, C.orange], [W - 42, 24, 78, C.blue]] as const;
-  for (const [x, w, h, color] of books) {
+  for (const [i, [x, w, tall, color]] of books.entries()) {
+    // One book after another peeks out of its shelf.
+    const h = tall + Math.max(0, Math.sin(t * 1.5 - i * 1.05)) ** 4 * 9;
     rect(ctx, x, -h, w, h, color, 2, 3);
     line(ctx, [x + 4, -h + 11, x + w - 4, -h + 11], 2.5, '#fff');
     line(ctx, [x + 4, -12, x + w - 4, -12], 2.5, '#fff');
@@ -253,7 +255,6 @@ export function drawSign(ctx: Ctx, b: Building) {
 
 export function drawBuilding(ctx: Ctx, b: Building, t: number) {
   const W = b.w * TILE;
-  if (b.id === 'library') library(ctx, W);
-  else ({ er, school, hangar, lab })[b.id](ctx, W, t);
+  ({ er, school, hangar, library, lab })[b.id](ctx, W, t);
   drawSign(ctx, b);
 }

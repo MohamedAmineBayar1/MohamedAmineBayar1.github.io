@@ -51,3 +51,10 @@ readable, focusable and selectable. A game engine (Phaser) was ruled out: about 
 - Calm lofi music, generated with Web Audio. On by default, but it starts with the first tap or key
   because browsers block sound before that; a mute button is always visible and remembered.
 - Day and night, sharing the site's light/dark setting (`theme`).
+
+## Second update (2026-12-21)
+
+- 30-second tour: walks past all five buildings, one key result each; pause, read more, end.
+- Each card opens with a small moving picture of what the project does; it plays once, with replay.
+- Surprises: two cats to pet and five hidden oranges with facts taken from the site and CV.
+- Visit counts through GoatCounter, off until Amine adds an account code. No French version.

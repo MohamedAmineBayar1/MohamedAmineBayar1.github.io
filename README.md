@@ -28,7 +28,8 @@ click on a page corner, in black and white or in color. Code in `src/book/`; the
 ## Playable beta: `/play/`
 
 A small town to walk through, where each building is a project, with day and night and
-generated lofi music (`music.ts`).
+generated lofi music (`music.ts`). Tour stops are in `tour.ts`, hidden oranges and their facts in
+`surprises.ts`. Visit counts are off until a GoatCounter code is set in `track.ts`.
 Code in `src/play/`; project text comes from `src/i18n/en.ts`. Not linked from the homepage yet.
 
 ## Deploy

@@ -1,15 +1,20 @@
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react';
 import { AMBULANCE, BUILDINGS, JAR, LAMPS, POTS, START, TILE, TREES, WORLD_H, WORLD_W, buildingAt, doorOf, findPath, moveBy, placeAt, type PlaceId, type Point } from './world';
 import type { Side } from './places';
+import { CATS, ORANGES, PET_REACH, PICK_REACH, near as within } from './surprises';
+import { TOUR_SPEED } from './tour';
 import { TOP, drawBuilding } from './draw/buildings';
 import { drawGround, drawWaves } from './draw/ground';
 import { drawHero, type Facing } from './draw/hero';
 import type { Ctx } from './draw/ink';
 import { drawNight } from './draw/night';
-import { drawAmbulance, drawBoat, drawCat, drawJar, drawLamp, drawMarker, drawPot, drawTree } from './draw/props';
+import { drawAmbulance, drawBoat, drawCat, drawHearts, drawJar, drawLamp, drawMarker, drawOrange, drawPot, drawTree } from './draw/props';
 
 export interface TownHandle {
   goTo: (id: PlaceId) => void;
+  /** Walks there briskly without counting as the visitor's own walk. */
+  tourTo: (id: PlaceId) => void;
+  stop: () => void;
 }
 
 interface Props {
@@ -17,13 +22,18 @@ interface Props {
   /** Keyboard walking is off while a card or popup is open. */
   paused: boolean;
   /** A card covers part of the view, so the camera leaves room for it. */
-  card: Side | null;
+  card: Side | 'bottom' | null;
   reduced: boolean;
   night: boolean;
   visited: ReadonlySet<PlaceId>;
   /** The door the character stands at, or null. */
   onNear: (id: PlaceId | null) => void;
   onEnter: (id: PlaceId) => void;
+  found: ReadonlySet<number>;
+  onOrange: (id: number) => void;
+  /** Standing next to a cat. */
+  onCat: (close: boolean) => void;
+  onPet: () => void;
   /** The visitor started to walk. */
   onWalk: () => void;
   /** Kept above the character's head. */
@@ -31,6 +41,7 @@ interface Props {
 }
 
 const SPEED = 230;
+const HEARTS = 1.8;
 const KEYS: Record<string, Point> = {
   ArrowUp: { x: 0, y: -1 }, KeyW: { x: 0, y: -1 },
   ArrowDown: { x: 0, y: 1 }, KeyS: { x: 0, y: 1 },
@@ -55,12 +66,26 @@ export default function Town(props: Props) {
     walk: 0,
     moving: false,
     near: null as PlaceId | null,
+    speed: SPEED,
+    /** The cat within reach, and the one the character is walking to. */
+    cat: -1,
+    catGoal: -1,
+    /** Seconds left of hearts, per cat. */
+    hearts: CATS.map(() => 0),
     cam: null as Point | null,
     zoom: 1,
   }).current;
 
-  const walkTo = (to: Point, goal: PlaceId | null) => {
-    latest.current.onWalk();
+  const pet = (i: number) => {
+    game.hearts[i] = HEARTS;
+    game.facing = CATS[i].at.x < game.pos.x ? 'left' : 'right';
+    latest.current.onPet();
+  };
+
+  const walkTo = (to: Point, goal: PlaceId | null, tour = false) => {
+    if (!tour) latest.current.onWalk();
+    game.speed = tour ? TOUR_SPEED : SPEED;
+    game.catGoal = -1;
     game.goal = goal;
     game.path = findPath(game.pos, to);
     if (latest.current.reduced && goal) {
@@ -69,7 +94,17 @@ export default function Town(props: Props) {
     }
   };
 
-  useImperativeHandle(props.ref, () => ({ goTo: (id) => walkTo(doorOf(id), id) }));
+  useImperativeHandle(props.ref, () => ({
+    goTo: (id) => walkTo(doorOf(id), id),
+    tourTo: (id) => {
+      game.keys.clear();
+      walkTo(doorOf(id), id, true);
+    },
+    stop: () => {
+      game.path = [];
+      game.goal = null;
+    },
+  }));
 
   useEffect(() => {
     if (props.paused) game.keys.clear();
@@ -82,6 +117,9 @@ export default function Town(props: Props) {
       if ((e.code === 'Enter' || e.code === 'Space') && !onControl && game.near) {
         e.preventDefault();
         latest.current.onEnter(game.near);
+      } else if ((e.code === 'Enter' || e.code === 'Space') && !onControl && game.cat >= 0 && !e.repeat) {
+        e.preventDefault();
+        pet(game.cat);
       }
       if (!KEYS[e.code]) return;
       e.preventDefault();
@@ -89,6 +127,8 @@ export default function Town(props: Props) {
       game.keys.add(e.code);
       game.path = [];
       game.goal = null;
+      game.catGoal = -1;
+      game.speed = SPEED;
       latest.current.onWalk();
     };
     const up = (e: KeyboardEvent) => game.keys.delete(e.code);
@@ -140,7 +180,7 @@ export default function Town(props: Props) {
       dx = Math.sign(dx);
       dy = Math.sign(dy);
       const pushingUp = dy < 0;
-      let step = SPEED * dt;
+      let step = game.speed * dt;
       while (game.path.length && !dx && !dy) {
         const gx = game.path[0].x - game.pos.x;
         const gy = game.path[0].y - game.pos.y;
@@ -167,6 +207,17 @@ export default function Town(props: Props) {
         game.near = near;
         latest.current.onNear(near);
       }
+      game.hearts = game.hearts.map((h) => Math.max(0, h - dt));
+      for (const o of ORANGES) if (!latest.current.found.has(o.id) && within(game.pos, o.at, PICK_REACH)) latest.current.onOrange(o.id);
+      const cat = CATS.findIndex((c) => within(game.pos, c.at, PET_REACH));
+      if (cat !== game.cat) {
+        game.cat = cat;
+        latest.current.onCat(cat >= 0);
+      }
+      if (cat >= 0 && cat === game.catGoal && !game.path.length) {
+        game.catGoal = -1;
+        pet(cat);
+      }
       if (!near || latest.current.paused) return;
       const arrived = game.goal === near && !game.path.length;
       if (arrived || pushingUp) {
@@ -190,8 +241,8 @@ export default function Town(props: Props) {
       const w = vw / z;
       const h = vh / z;
       const wide = vw >= 640;
-      const shiftX = !wide || !latest.current.card ? 0 : (latest.current.card === 'right' ? 215 : -215) / z;
-      const shiftY = latest.current.card && !wide ? h * 0.3 : 0;
+      const shiftX = !wide || !latest.current.card || latest.current.card === 'bottom' ? 0 : (latest.current.card === 'right' ? 215 : -215) / z;
+      const shiftY = latest.current.card === 'bottom' ? h * 0.13 : latest.current.card && !wide ? h * 0.3 : 0;
       const aim = { x: clamp(game.pos.x + shiftX - w / 2, 0, WORLD_W - w), y: clamp(game.pos.y + shiftY - 30 - h / 2, 0, WORLD_H - h) };
       const ease = game.cam && !latest.current.reduced ? 0.12 : 1;
       game.cam = game.cam ? { x: game.cam.x + (aim.x - game.cam.x) * ease, y: game.cam.y + (aim.y - game.cam.y) * ease } : aim;
@@ -222,8 +273,11 @@ export default function Town(props: Props) {
       POTS.forEach(([c, r], i) => add((c + 0.5) * TILE, (r + 0.85) * TILE, 30, 60, () => drawPot(ctx, i)));
       add((JAR.col + 1) * TILE, (JAR.row + 2) * TILE - 6, 70, 190, () => drawJar(ctx, t));
       add(AMBULANCE.col * TILE, (AMBULANCE.row + 1) * TILE, 130, 90, () => drawAmbulance(ctx, t, latest.current.reduced));
-      add(17.4 * TILE, 19 * TILE, 30, 50, () => drawCat(ctx, t, C_CAT[0]));
-      add(33 * TILE, 13.2 * TILE, 30, 50, () => drawCat(ctx, t + 3, C_CAT[1]));
+      CATS.forEach((c, i) => add(c.at.x, c.at.y, 30, 120, () => {
+        drawCat(ctx, t + i * 3, c.coat);
+        if (game.hearts[i] > 0) drawHearts(ctx, 1 - game.hearts[i] / HEARTS);
+      }));
+      for (const o of ORANGES) if (!latest.current.found.has(o.id)) add(o.at.x, o.at.y, 20, 40, () => drawOrange(ctx, t, o.id));
       add(11 * TILE, 27.6 * TILE, 70, 90, () => drawBoat(ctx, t, '#0553f5'));
       add(33 * TILE, 28 * TILE, 70, 90, () => drawBoat(ctx, t + 2, '#ef3b2d'));
       add(game.pos.x, game.pos.y, 40, 90, () => {
@@ -267,6 +321,12 @@ export default function Town(props: Props) {
     const box = canvasRef.current!.getBoundingClientRect();
     const cam = game.cam ?? { x: 0, y: 0 };
     const p = { x: (e.clientX - box.left) / game.zoom + cam.x, y: (e.clientY - box.top) / game.zoom + cam.y };
+    const cat = first ? CATS.findIndex((c) => within(p, { x: c.at.x, y: c.at.y - 16 }, 32)) : -1;
+    if (cat >= 0) {
+      walkTo(CATS[cat].at, null);
+      game.catGoal = cat;
+      return;
+    }
     const id = buildingAt(p) ?? placeAt(p);
     if (id && first) walkTo(doorOf(id), id);
     else if (!id) walkTo(p, null);
@@ -285,10 +345,8 @@ export default function Town(props: Props) {
         point(e, true);
       }}
       onPointerMove={(e) => {
-        if (e.buttons === 1 && !game.goal) point(e, false);
+        if (e.buttons === 1 && !game.goal && game.catGoal < 0) point(e, false);
       }}
     />
   );
 }
-
-const C_CAT = ['#ff9d3c', '#f3efe6'];
