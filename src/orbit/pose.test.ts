@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ITEMS } from './items';
-import { CARD_RATIO, damp, detailPose, galleryPose, hits, orbitPose, placeOf, portraitBox, project } from './pose';
+import { CARD_RATIO, carry, damp, detailPose, galleryPose, hits, orbitPose, placeOf, portraitBox, project } from './pose';
 
 const SIZES = [{ w: 1920, h: 1080 }, { w: 1366, h: 720 }, { w: 1024, h: 768 }, { w: 390, h: 844 }, { w: 360, h: 640 }];
 
@@ -41,6 +41,20 @@ describe.each(SIZES)('poses at $w × $h', (v) => {
     }
     expect(Math.max(...far)).toBeGreaterThan(12);
     expect(Math.max(...far)).toBeLessThan(v.h * 0.1);
+  });
+
+  it('carries the cards along the ring the way the mouse moves', () => {
+    const at = (angle: number, turn: number) => {
+      const a = orbitPose(v, angle);
+      const b = orbitPose(v, angle + turn);
+      return { x: b.x - a.x, y: b.y - a.y };
+    };
+    expect(at(0, carry(v, 50, 0, v.w / 2)).x).toBeGreaterThan(0);
+    expect(at(0, carry(v, -50, 0, v.w / 2)).x).toBeLessThan(0);
+    expect(at(Math.PI / 2, carry(v, 0, -50, v.w)).y).toBeLessThan(0);
+    expect(at(-Math.PI / 2, carry(v, 0, -50, 0)).y).toBeLessThan(0);
+    // There and back again leaves the ring where it was.
+    expect(carry(v, 80, 0, 100) + carry(v, -80, 0, 100)).toBeCloseTo(0);
   });
 
   it('finds the card under the pointer', () => {

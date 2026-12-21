@@ -78,6 +78,15 @@ export function ring(v: Size, sway = STILL) {
 }
 
 /** A point on the ring; angle 0 is the front, a quarter turn is the right-hand side. */
+/**
+ * How far round the ring a movement of the mouse carries the cards, in radians. Sideways, the front
+ * cards go the way the mouse goes; up and down does the same for the cards at the sides.
+ */
+export function carry(v: Size, dx: number, dy: number, x: number) {
+  const side = clamp((x / v.w) * 2 - 1, -1, 1);
+  return ((dx - dy * side) / v.w) * 0.55;
+}
+
 export function ringPoint(v: Size, angle: number, sway = STILL) {
   const r = ring(v, sway);
   const s = Math.sin(angle);

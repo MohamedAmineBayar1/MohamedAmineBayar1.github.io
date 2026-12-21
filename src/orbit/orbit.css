@@ -120,21 +120,23 @@ ol {
 }
 
 .name {
+  --wide: min(89vw, 240vh);
   position: absolute;
-  left: 0;
-  right: 0;
-  /* The head overlaps the lower third of the letters. */
-  top: max(64px, calc(var(--head) - min(21.4vw, 47vh) * 0.42));
-  text-align: center;
-  font-size: min(21.4vw, 47vh);
-  font-weight: 850;
-  font-stretch: 125%;
-  line-height: 0.8;
-  letter-spacing: -0.045em;
-  white-space: nowrap;
+  left: 50%;
+  width: var(--wide);
+  margin-left: calc(var(--wide) / -2);
+  /* On a tall screen the letters rest on the hair; on a wide one they stay under the top bar. */
+  top: max(84px, calc(var(--head) + 2vh - var(--wide) * 0.1));
   opacity: calc(1 - var(--gallery, 0) * 1.5);
   transform: translateY(calc(var(--gallery, 0) * 7vh));
   transition: opacity 0.35s;
+}
+
+.orbit .name svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: currentColor;
 }
 
 [data-phase='detail'] .name {

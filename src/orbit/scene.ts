@@ -1,7 +1,7 @@
 import { drawArt } from './art';
 import { ITEMS } from './items';
 import {
-  CARD_RATIO, SLIDE, VIEW_DISTANCE, clamp, damp, detailPose, galleryPose, hits, isNarrow, mixPose, orbitPose, placeOf, portraitBox, ring, rotation, smooth,
+  CARD_RATIO, SLIDE, VIEW_DISTANCE, carry, clamp, damp, detailPose, galleryPose, hits, isNarrow, mixPose, orbitPose, placeOf, portraitBox, ring, rotation, smooth,
   stepOf, type Pose, type Size,
 } from './pose';
 import { readView } from './view';
@@ -66,6 +66,9 @@ export class Scene {
   private clock = 0;
   private turn = 0.35;
   private speed = 1;
+  /** Turning the mouse has asked for and the ring still has to do, and how fast it is doing it. */
+  private owed = 0;
+  private flow = 0;
   private stops = 0;
   private hover = -1;
   /** The card the mouse is passing over, and for how long. */
@@ -217,6 +220,7 @@ export class Scene {
     };
     const move = (e: PointerEvent) => {
       const m = this.mouse;
+      if (m.inside && e.pointerType === 'mouse' && !this.reduced && this.open < 0) this.owed += carry(this.view, e.clientX - m.x, e.clientY - m.y, e.clientX);
       m.x = e.clientX;
       m.y = e.clientY;
       m.fine = e.pointerType === 'mouse' || e.pointerType === 'pen';
@@ -344,6 +348,11 @@ export class Scene {
     // The ring only eases off under the mouse: stopping and starting looked like stumbling.
     this.speed = damp(this.speed, this.reduced || opened ? 0 : hover >= 0 && gallery < 0.5 ? 0.35 : 1, 1.6, dt);
     this.turn += ((dt * Math.PI * 2) / TURN) * this.speed;
+    // The ring follows with a little weight: it eases into the movement and glides to a stop.
+    this.owed = clamp(this.owed, -0.9, 0.9);
+    this.flow = damp(this.flow, this.owed * 4, 16, dt);
+    this.turn += this.flow * dt;
+    this.owed -= this.flow * dt;
 
     const target = detailPose(v);
     for (let i = 0; i < ITEMS.length; i++) {
@@ -356,8 +365,7 @@ export class Scene {
       this.lift[i] = damp(this.lift[i], hover === i ? 1 : 0, 5 * rate, dt);
       this.detail[i] = damp(this.detail[i], this.open === i ? 1 : 0, 5.5 * rate, dt);
 
-      // The ring also swings round a little, the way the mouse goes.
-      const angle = this.turn + (i / ITEMS.length) * Math.PI * 2 + this.tilt.x * 0.07;
+      const angle = this.turn + (i / ITEMS.length) * Math.PI * 2;
       const a = orbitPose(v, angle, this.tilt);
       // Cards near the mouse float towards it. This depends on the distance, not on touching the
       // card, so nothing jumps when the mouse crosses an edge.

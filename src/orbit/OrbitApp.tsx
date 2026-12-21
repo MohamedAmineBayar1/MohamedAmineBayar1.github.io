@@ -5,6 +5,7 @@ import { useTheme } from '../useTheme';
 import About from './About';
 import Detail from './Detail';
 import { ITEMS } from './items';
+import Name from './Name';
 import { portraitBox, stepOf } from './pose';
 import { Scene, type Frame } from './scene';
 import { readView } from './view';
@@ -198,7 +199,7 @@ export default function OrbitApp() {
         style={{ cursor: hover >= 0 ? 'pointer' : undefined }}
       >
         <div className="stage">
-          <h1 className="name"><span className="sr">Mohamed Amine Bayar, AI Engineer</span><span aria-hidden>AMINE</span></h1>
+          <h1 className="name"><span className="sr">Mohamed Amine Bayar, AI Engineer</span><Name /></h1>
           {flat && <img className="still" src="/assets/orbit_portrait.webp" alt="" />}
           <canvas ref={canvas} aria-hidden hidden={flat} />
 
