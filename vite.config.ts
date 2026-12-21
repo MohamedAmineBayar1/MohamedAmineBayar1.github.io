@@ -11,6 +11,7 @@ export default defineConfig(() => ({
     bw: path.resolve(__dirname, 'bw/index.html'),
     color: path.resolve(__dirname, 'color/index.html'),
     manga: path.resolve(__dirname, 'manga/index.html'),
+    play: path.resolve(__dirname, 'play/index.html'),
   } } },
   server: {
     hmr: process.env.DISABLE_HMR !== 'true',

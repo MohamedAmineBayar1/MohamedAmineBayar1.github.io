@@ -1,0 +1,287 @@
+import { useEffect, useImperativeHandle, useRef, type Ref } from 'react';
+import { AMBULANCE, BUILDINGS, JAR, POTS, START, TILE, TREES, WORLD_H, WORLD_W, buildingAt, doorOf, findPath, moveBy, placeAt, type PlaceId, type Point } from './world';
+import type { Side } from './places';
+import { TOP, drawBuilding } from './draw/buildings';
+import { drawGround, drawWaves } from './draw/ground';
+import { drawHero, type Facing } from './draw/hero';
+import type { Ctx } from './draw/ink';
+import { drawAmbulance, drawBoat, drawCat, drawJar, drawMarker, drawPot, drawTree } from './draw/props';
+
+export interface TownHandle {
+  goTo: (id: PlaceId) => void;
+}
+
+interface Props {
+  ref: Ref<TownHandle>;
+  /** Keyboard walking is off while a card or popup is open. */
+  paused: boolean;
+  /** A card covers part of the view, so the camera leaves room for it. */
+  card: Side | null;
+  reduced: boolean;
+  visited: ReadonlySet<PlaceId>;
+  /** The door the character stands at, or null. */
+  onNear: (id: PlaceId | null) => void;
+  onEnter: (id: PlaceId) => void;
+  /** The visitor started to walk. */
+  onWalk: () => void;
+  /** Kept above the character's head. */
+  bubble: Ref<HTMLDivElement>;
+}
+
+const SPEED = 230;
+const KEYS: Record<string, Point> = {
+  ArrowUp: { x: 0, y: -1 }, KeyW: { x: 0, y: -1 },
+  ArrowDown: { x: 0, y: 1 }, KeyS: { x: 0, y: 1 },
+  ArrowLeft: { x: -1, y: 0 }, KeyA: { x: -1, y: 0 },
+  ArrowRight: { x: 1, y: 0 }, KeyD: { x: 1, y: 0 },
+};
+
+const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
+
+/** The town itself: one canvas, one animation loop. */
+export default function Town(props: Props) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const latest = useRef(props);
+  latest.current = props;
+  const game = useRef({
+    pos: START,
+    path: [] as Point[],
+    /** Open this door when the current walk ends. */
+    goal: null as PlaceId | null,
+    keys: new Set<string>(),
+    facing: 'down' as Facing,
+    walk: 0,
+    moving: false,
+    near: null as PlaceId | null,
+    cam: null as Point | null,
+    zoom: 1,
+  }).current;
+
+  const walkTo = (to: Point, goal: PlaceId | null) => {
+    latest.current.onWalk();
+    game.goal = goal;
+    game.path = findPath(game.pos, to);
+    if (latest.current.reduced && goal) {
+      game.pos = doorOf(goal);
+      game.path = [];
+    }
+  };
+
+  useImperativeHandle(props.ref, () => ({ goTo: (id) => walkTo(doorOf(id), id) }));
+
+  useEffect(() => {
+    if (props.paused) game.keys.clear();
+  }, [props.paused, game]);
+
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (latest.current.paused || e.ctrlKey || e.metaKey || e.altKey) return;
+      const onControl = (e.target as HTMLElement).closest?.('button, a, input') != null;
+      if ((e.code === 'Enter' || e.code === 'Space') && !onControl && game.near) {
+        e.preventDefault();
+        latest.current.onEnter(game.near);
+      }
+      if (!KEYS[e.code]) return;
+      e.preventDefault();
+      if (e.repeat) return; // a key held since before a card opened must be pressed again
+      game.keys.add(e.code);
+      game.path = [];
+      game.goal = null;
+      latest.current.onWalk();
+    };
+    const up = (e: KeyboardEvent) => game.keys.delete(e.code);
+    const blur = () => game.keys.clear();
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    window.addEventListener('blur', blur);
+    return () => {
+      window.removeEventListener('keydown', down);
+      window.removeEventListener('keyup', up);
+      window.removeEventListener('blur', blur);
+    };
+  }, [game]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current!;
+    const ctx = canvas.getContext('2d')!;
+    const ground = document.createElement('canvas');
+    const GROUND_SCALE = 1.5;
+    ground.width = WORLD_W * GROUND_SCALE;
+    ground.height = WORLD_H * GROUND_SCALE;
+    const groundCtx = ground.getContext('2d')!;
+    groundCtx.scale(GROUND_SCALE, GROUND_SCALE);
+    drawGround(groundCtx);
+
+    let dpr = 1;
+    let vw = 0;
+    let vh = 0;
+    const resize = () => {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      vw = canvas.clientWidth;
+      vh = canvas.clientHeight;
+      canvas.width = Math.round(vw * dpr);
+      canvas.height = Math.round(vh * dpr);
+      // Small screens see less of the town, not a tinier one; the town always fills the window.
+      game.zoom = Math.max(vw < 640 ? 0.8 : clamp(vw / 1400, 0.9, 1.5), vw / WORLD_W, vh / WORLD_H);
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(canvas);
+    resize();
+
+    const update = (dt: number) => {
+      let dx = 0;
+      let dy = 0;
+      for (const k of game.keys) {
+        dx += KEYS[k].x;
+        dy += KEYS[k].y;
+      }
+      dx = Math.sign(dx);
+      dy = Math.sign(dy);
+      const pushingUp = dy < 0;
+      let step = SPEED * dt;
+      while (game.path.length && !dx && !dy) {
+        const gx = game.path[0].x - game.pos.x;
+        const gy = game.path[0].y - game.pos.y;
+        const gap = Math.hypot(gx, gy);
+        if (gap <= step) {
+          game.pos = game.path.shift()!;
+          step -= gap;
+          if (!game.path.length) break;
+        } else {
+          dx = gx;
+          dy = gy;
+        }
+      }
+      const len = Math.hypot(dx, dy);
+      game.moving = len > 0;
+      if (len) {
+        if (Math.abs(dx) > Math.abs(dy) * 0.9) game.facing = dx > 0 ? 'right' : 'left';
+        else game.facing = dy > 0 ? 'down' : 'up';
+        game.pos = moveBy(game.pos, (dx / len) * step, (dy / len) * step);
+        game.walk += dt * 11;
+      }
+      const near = placeAt(game.pos);
+      if (near !== game.near) {
+        game.near = near;
+        latest.current.onNear(near);
+      }
+      if (!near || latest.current.paused) return;
+      const arrived = game.goal === near && !game.path.length;
+      if (arrived || pushingUp) {
+        game.goal = null;
+        game.keys.clear();
+        game.facing = 'up';
+        game.moving = false;
+        latest.current.onEnter(near);
+      }
+    };
+
+    const at = (x: number, y: number, paint: () => void) => {
+      ctx.save();
+      ctx.translate(x, y);
+      paint();
+      ctx.restore();
+    };
+
+    const render = (t: number) => {
+      const z = game.zoom;
+      const w = vw / z;
+      const h = vh / z;
+      const wide = vw >= 640;
+      const shiftX = !wide || !latest.current.card ? 0 : (latest.current.card === 'right' ? 215 : -215) / z;
+      const shiftY = latest.current.card && !wide ? h * 0.3 : 0;
+      const aim = { x: clamp(game.pos.x + shiftX - w / 2, 0, WORLD_W - w), y: clamp(game.pos.y + shiftY - 30 - h / 2, 0, WORLD_H - h) };
+      const ease = game.cam && !latest.current.reduced ? 0.12 : 1;
+      game.cam = game.cam ? { x: game.cam.x + (aim.x - game.cam.x) * ease, y: game.cam.y + (aim.y - game.cam.y) * ease } : aim;
+      const cam = { x: clamp(game.cam.x, 0, Math.max(0, WORLD_W - w)), y: clamp(game.cam.y, 0, Math.max(0, WORLD_H - h)) };
+      ctx.setTransform(z * dpr, 0, 0, z * dpr, -cam.x * z * dpr, -cam.y * z * dpr);
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.drawImage(ground, 0, 0, WORLD_W, WORLD_H);
+      drawWaves(ctx, t);
+
+      const seen = (x: number, y: number, reach: number, tall: number) =>
+        x + reach > cam.x && x - reach < cam.x + w && y + 20 > cam.y && y - tall < cam.y + h;
+      const items: { y: number; paint: () => void }[] = [];
+      const add = (x: number, y: number, reach: number, tall: number, paint: (c: Ctx) => void) => {
+        if (seen(x, y, reach, tall)) items.push({ y, paint: () => at(x, y, () => paint(ctx)) });
+      };
+      for (const b of BUILDINGS) {
+        const W = b.w * TILE;
+        const x = b.col * TILE;
+        const y = (b.row + b.h) * TILE;
+        add(x + W / 2, y, W / 2 + 40, 330, () => {
+          ctx.translate(-W / 2, 0);
+          drawBuilding(ctx, b, t);
+          ctx.translate(W / 2, -TOP[b.id] - 12);
+          drawMarker(ctx, t, latest.current.visited.has(b.id));
+        });
+      }
+      TREES.forEach(([c, r], i) => add((c + 0.5) * TILE, (r + 0.8) * TILE, 60, 100, () => drawTree(ctx, t, i)));
+      POTS.forEach(([c, r], i) => add((c + 0.5) * TILE, (r + 0.85) * TILE, 30, 60, () => drawPot(ctx, i)));
+      add((JAR.col + 1) * TILE, (JAR.row + 2) * TILE - 6, 70, 190, () => drawJar(ctx, t));
+      add(AMBULANCE.col * TILE, (AMBULANCE.row + 1) * TILE, 130, 90, () => drawAmbulance(ctx, t, latest.current.reduced));
+      add(17.4 * TILE, 19 * TILE, 30, 50, () => drawCat(ctx, t, C_CAT[0]));
+      add(33 * TILE, 13.2 * TILE, 30, 50, () => drawCat(ctx, t + 3, C_CAT[1]));
+      add(11 * TILE, 27.6 * TILE, 70, 90, () => drawBoat(ctx, t, '#0553f5'));
+      add(33 * TILE, 28 * TILE, 70, 90, () => drawBoat(ctx, t + 2, '#ef3b2d'));
+      add(game.pos.x, game.pos.y, 40, 90, () => {
+        ctx.scale(1.2, 1.2);
+        drawHero(ctx, game.facing, game.walk, game.moving);
+      });
+      items.sort((a, b) => a.y - b.y).forEach((i) => i.paint());
+
+      const bubble = (latest.current.bubble as { current: HTMLDivElement | null }).current;
+      if (bubble) {
+        const half = bubble.offsetWidth / 2 + 12;
+        const x = clamp((game.pos.x - cam.x) * z, half, Math.max(half, vw - half));
+        bubble.style.transform = `translate(${x}px, ${(game.pos.y - 108 - cam.y) * z}px) translate(-50%, -100%)`;
+      }
+    };
+
+    let last = performance.now();
+    let clock = 0;
+    let frame = requestAnimationFrame(function loop(now) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (!latest.current.reduced) clock += dt;
+      update(dt);
+      render(clock);
+      frame = requestAnimationFrame(loop);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [game]);
+
+  /** Walks to the tapped spot, or to the door of the tapped building. */
+  const point = (e: React.PointerEvent, first: boolean) => {
+    const box = canvasRef.current!.getBoundingClientRect();
+    const cam = game.cam ?? { x: 0, y: 0 };
+    const p = { x: (e.clientX - box.left) / game.zoom + cam.x, y: (e.clientY - box.top) / game.zoom + cam.y };
+    const id = buildingAt(p) ?? placeAt(p);
+    if (id && first) walkTo(doorOf(id), id);
+    else if (!id) walkTo(p, null);
+  };
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="absolute inset-0 h-full w-full cursor-pointer touch-none"
+      role="img"
+      aria-label="A small seaside town with an emergency room, a school, an aircraft hangar, a clinical trials lab and a library. Use the places buttons below to visit them."
+      onPointerDown={(e) => {
+        if (e.button !== 0) return;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        (document.activeElement as HTMLElement | null)?.blur();
+        point(e, true);
+      }}
+      onPointerMove={(e) => {
+        if (e.buttons === 1 && !game.goal) point(e, false);
+      }}
+    />
+  );
+}
+
+const C_CAT = ['#ff9d3c', '#f3efe6'];

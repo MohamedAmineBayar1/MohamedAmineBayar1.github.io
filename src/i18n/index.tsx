@@ -27,8 +27,8 @@ interface LangContextValue {
 
 const LangContext = createContext<LangContextValue | null>(null);
 
-export function LangProvider({ children, title }: { children: ReactNode; title?: (c: Content) => string }) {
-  const [lang, setLangState] = useState<Lang>(initialLang);
+export function LangProvider({ children, title, fixedLang }: { children: ReactNode; title?: (c: Content) => string; /** For pages that exist in one language only. */ fixedLang?: Lang }) {
+  const [lang, setLangState] = useState<Lang>(() => fixedLang ?? initialLang());
 
   useEffect(() => {
     document.documentElement.lang = lang;

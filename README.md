@@ -25,6 +25,11 @@ The previous manga homepage is kept at `/manga/` (`manga/index.html`, code in `s
 The same content as a hand-drawn manga volume whose pages turn on scroll, arrow keys, swipe or a
 click on a page corner, in black and white or in color. Code in `src/book/`; the home page is unchanged.
 
+## Playable beta: `/play/`
+
+A small town to walk through, where each building is a project, plus a 60-second ER challenge.
+Code in `src/play/`; project text comes from `src/i18n/en.ts`. Not linked from the homepage yet.
+
 ## Deploy
 
 Every push to `main` builds the site and publishes it to GitHub Pages
