@@ -105,42 +105,38 @@ function er(ctx: Ctx, W: number, t: number) {
   ctx.restore();
 }
 
-/** Carp streamer, flown for children in spring. The origin is its mouth. */
-function koi(ctx: Ctx, t: number, color: string, size: number) {
-  const wave = (k: number) => Math.sin(t * 3 - k * 3) * 4 * k;
-  ctx.save();
-  ctx.scale(size, size);
+/** Tunisian flag in the wind. The origin is its top corner at the pole. */
+function flag(ctx: Ctx, t: number) {
+  const wave = Math.sin(t * 3) * 4;
   ctx.beginPath();
-  ctx.moveTo(0, -9);
-  ctx.quadraticCurveTo(24, -13 + wave(0.4), 48, -6 + wave(0.8));
-  ctx.lineTo(66, -13 + wave(1));
-  ctx.lineTo(59, wave(1));
-  ctx.lineTo(66, 12 + wave(1));
-  ctx.lineTo(48, 6 + wave(0.8));
-  ctx.quadraticCurveTo(24, 12 + wave(0.4), 0, 9);
+  ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(24, -8 + wave, 60, 2);
+  ctx.lineTo(60, 40);
+  ctx.quadraticCurveTo(24, 30 + wave, 0, 38);
   ctx.closePath();
-  ink(ctx, color, 3);
-  for (const x of [24, 34, 44]) {
-    ctx.beginPath();
-    ctx.arc(x, wave(x / 60), 5.5, -Math.PI / 2, Math.PI / 2);
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = 2;
-    ctx.stroke();
+  ink(ctx, '#e70013', 3);
+  const y = 18 + wave / 3;
+  circle(ctx, 29, y, 11.5, '#fff', 0);
+  circle(ctx, 30, y, 8.6, '#e70013', 0);
+  circle(ctx, 32.6, y, 6.9, '#fff', 0);
+  // Five-pointed star inside the crescent
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 ? 2 : 5;
+    const angle = (i * Math.PI) / 5 - Math.PI;
+    ctx.lineTo(32.4 + Math.cos(angle) * r, y + Math.sin(angle) * r);
   }
-  circle(ctx, 11, -1, 4.6, '#fff', 1.8);
-  circle(ctx, 11, -1, 1.9, C.ink, 0);
-  ctx.restore();
+  ctx.closePath();
+  ink(ctx, '#e70013', 0);
 }
 
 function school(ctx: Ctx, W: number, t: number) {
-  // Carp streamers behind the roof
+  // Flagpole behind the roof
   line(ctx, [W - 52, -150, W - 52, -262], 4.5, C.ink);
   circle(ctx, W - 52, -264, 5, C.yellow, 2.5);
   ctx.save();
-  ctx.translate(W - 50, -243);
-  koi(ctx, t, C.blue, 1);
-  ctx.translate(0, 29);
-  koi(ctx, t + 0.8, C.red, 0.86);
+  ctx.translate(W - 50, -254);
+  flag(ctx, t);
   ctx.restore();
   wall(ctx, W, 124, C.wall, [118, W - 118]);
   for (const x of [38, 86, W - 86, W - 38]) shoji(ctx, x, -34);

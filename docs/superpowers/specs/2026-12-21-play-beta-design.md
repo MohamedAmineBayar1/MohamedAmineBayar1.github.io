@@ -63,5 +63,7 @@ readable, focusable and selectable. A game engine (Phaser) was ruled out: about 
 
 - Replaces the Nabeul look: cherry trees with drifting petals, tiled roofs, paper windows, door
   curtains in kanji, a torii gate, stone lanterns, raked gravel and a pagoda library.
-- Music is "Sakura Sakura" (traditional, public domain) on a generated koto and bamboo flute.
+- Music is "Sakura Sakura" (traditional, public domain) on a generated bamboo flute and koto.
 - The hidden oranges are now paper cranes. Visit counts are removed.
+- After Amine's review: plain boat sails, the Tunisian flag back on the school, and a slower, softer
+  song led by the flute.

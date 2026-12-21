@@ -246,7 +246,6 @@ export function drawBoat(ctx: Ctx, t: number, hull: string) {
   line(ctx, [0, -8, 0, -82], 5);
   poly(ctx, [-27, -74, 27, -74, 31, -22, -31, -22], C.wall, 3.5);
   for (const y of [-61, -48, -35]) line(ctx, [-29, y, 29, y], 2, '#cbbfae');
-  circle(ctx, 0, -49, 10, C.red, 0);
   poly(ctx, [-50, -16, 52, -16, 36, 8, -36, 8], hull, 3.5);
   line(ctx, [-46, -9, 47, -9], 3, '#fff');
   ctx.restore();

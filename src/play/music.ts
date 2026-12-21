@@ -2,12 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
  * "Sakura Sakura", a traditional Japanese song in the public domain, played on the fly with Web
- * Audio: a plucked koto, a bamboo flute and a soft room around them. Nothing to download or license.
+ * Audio: a bamboo flute over a few quiet koto strings, in a soft room. Nothing to download or license.
  */
 
-const BEAT = 60 / 66;
+const BEAT = 60 / 52;
 export const BAR = BEAT * 4;
-const LEVEL = 1.35;
+const LEVEL = 0.6;
 
 /** The song, bar by bar, as [MIDI note, beats]. */
 const SONG: [number, number][][] = [
@@ -32,7 +32,7 @@ const UNDER = [
   [41, 48, 53], [45, 52, 57], [40, 47, 52], [45, 52, 57], [45, 52, 57], [41, 48, 53], [40, 47, 52],
 ];
 /** A quiet stretch between verses, wandering over the song's own five notes. */
-const REST = 8;
+const REST = 4;
 const REST_UNDER = [[45, 52, 57], [41, 48, 53], [40, 47, 52], [45, 52, 57]];
 const SCALE = [64, 65, 69, 71, 72, 76, 77];
 const FLUTE = [[76, 72], [77, 76], [71, 72], [69, 71]];
@@ -59,7 +59,7 @@ export function createPlayer(ctx: BaseAudioContext): Player {
   glue.ratio.value = 3;
   const air = ctx.createBiquadFilter();
   air.type = 'lowpass';
-  air.frequency.value = 5200;
+  air.frequency.value = 2800;
   air.connect(glue).connect(master).connect(ctx.destination);
 
   // A wooden hall: noise that dies away over three seconds.
@@ -75,7 +75,7 @@ export function createPlayer(ctx: BaseAudioContext): Player {
   const room = ctx.createConvolver();
   room.buffer = hall;
   const wet = ctx.createGain();
-  wet.gain.value = 0.5;
+  wet.gain.value = 0.7;
   room.connect(wet).connect(air);
 
   const noise = ctx.createBuffer(1, rate * 2, rate);
@@ -119,17 +119,11 @@ export function createPlayer(ctx: BaseAudioContext): Player {
     strings.set(note, made);
     return made;
   };
-  const koto = (note: number, t: number, loud: number, bend = false) => {
+  const koto = (note: number, t: number, loud: number) => {
     const { buffer, speed } = string(note);
     const s = ctx.createBufferSource();
     s.buffer = buffer;
     s.playbackRate.setValueAtTime(speed, t);
-    if (bend) {
-      // The left hand presses the string behind the bridge.
-      s.playbackRate.setValueAtTime(speed, t + 0.28);
-      s.playbackRate.linearRampToValueAtTime(speed * 1.028, t + 0.4);
-      s.playbackRate.linearRampToValueAtTime(speed, t + 0.62);
-    }
     const g = ctx.createGain();
     g.gain.value = loud * (0.92 + Math.random() * 0.16);
     s.connect(g);
@@ -143,7 +137,7 @@ export function createPlayer(ctx: BaseAudioContext): Player {
     const f = hz(note);
     const g = ctx.createGain();
     g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(loud, t + 0.22);
+    g.gain.linearRampToValueAtTime(loud, t + Math.min(0.32, length * 0.4));
     g.gain.setValueAtTime(loud, t + length * 0.6);
     g.gain.linearRampToValueAtTime(0, t + length);
     g.connect(air);
@@ -153,13 +147,13 @@ export function createPlayer(ctx: BaseAudioContext): Player {
     const depth = ctx.createGain();
     depth.gain.setValueAtTime(0, t);
     depth.gain.setValueAtTime(0, t + 0.5);
-    depth.gain.linearRampToValueAtTime(13, t + Math.max(0.9, length * 0.7));
+    depth.gain.linearRampToValueAtTime(9, t + Math.max(0.9, length * 0.7));
     vibrato.connect(depth);
     vibrato.start(t);
     vibrato.stop(t + length + 0.05);
-    for (const [k, amount] of [[1, 1], [2, 0.16], [3, 0.07]]) {
+    for (const [k, amount] of [[1, 1], [2, 0.1], [3, 0.03]]) {
       const o = ctx.createOscillator();
-      o.frequency.setValueAtTime(f * k * 0.972, t);
+      o.frequency.setValueAtTime(f * k * 0.985, t);
       o.frequency.exponentialRampToValueAtTime(f * k, t + 0.18);
       depth.connect(o.detune);
       const part = ctx.createGain();
@@ -176,62 +170,57 @@ export function createPlayer(ctx: BaseAudioContext): Player {
     band.frequency.value = f * 2;
     band.Q.value = 1.4;
     const puff = ctx.createGain();
-    puff.gain.setValueAtTime(0.32, t);
-    puff.gain.linearRampToValueAtTime(0.09, t + 0.35);
+    puff.gain.setValueAtTime(0.14, t);
+    puff.gain.linearRampToValueAtTime(0.05, t + 0.4);
     breath.connect(band).connect(puff).connect(g);
     breath.start(t, Math.random());
     breath.stop(t + length + 0.05);
+  };
+
+  /** A barely-there low hum that holds each bar together. */
+  const hum = (note: number, t: number, loud: number) => {
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(loud, t + BAR * 0.4);
+    g.gain.linearRampToValueAtTime(0, t + BAR * 1.3);
+    g.connect(air);
+    g.connect(room);
+    const o = ctx.createOscillator();
+    o.frequency.value = hz(note);
+    o.connect(g);
+    o.start(t);
+    o.stop(t + BAR * 1.3);
   };
 
   return {
     bar(bar, t) {
       const verse = Math.floor(bar / VERSE);
       const at = bar % VERSE;
-      const late = () => Math.random() * 0.014;
-      if (at < SONG.length) {
-        const [low, fifth, octave] = UNDER[at];
-        koto(low, t, 0.26);
-        koto(fifth, t + BEAT * 1.5 + late(), 0.13);
-        koto(octave, t + BEAT * 2 + late(), 0.14);
-        koto(fifth, t + BEAT * 3 + late(), 0.11);
-        // The koto sings the first verse; the flute takes over the next.
+      const late = () => Math.random() * 0.02;
+      const inSong = at < SONG.length;
+      const n = at - SONG.length;
+      const [low, fifth, octave] = inSong ? UNDER[at] : REST_UNDER[n];
+      hum(low, t, 0.06);
+      hum(fifth, t, 0.035);
+      koto(low, t, 0.1);
+      koto(octave, t + BEAT * 2 + late(), 0.055);
+      if (inSong) {
         let beat = 0;
         for (const [note, beats] of SONG[at]) {
-          const when = t + beat * BEAT + late();
-          if (verse % 2) {
-            flute(note, when, beats * BEAT * 0.98, 0.1);
-            if (beat === 0) koto(note, when, 0.12);
-          } else {
-            koto(note, when, 0.34, beats === 2);
-            if (beats === 2) koto(note - 12, when + BEAT, 0.12);
-          }
+          // Each note leans slightly into the next, in one breath.
+          flute(note, t + beat * BEAT + late(), beats * BEAT + 0.12, 0.13);
           beat += beats;
         }
-        return;
-      }
-      const n = at - SONG.length;
-      const [low, fifth, octave] = REST_UNDER[n % REST_UNDER.length];
-      koto(low, t, 0.24);
-      koto(fifth, t + BEAT, 0.13);
-      koto(octave, t + BEAT * 2, 0.13);
-      if (n % 2 === 0) {
-        const [first, second] = FLUTE[(n / 2 + verse) % FLUTE.length];
-        flute(first, t + BEAT, BEAT * 2.6, 0.075);
-        flute(second, t + BEAT * 3.7, BEAT * 3, 0.065);
-      } else if (n === REST - 1) {
-        // A run down the strings leads back into the song.
-        [77, 76, 72, 71, 69, 65, 64].forEach((note, i) => koto(note, t + BEAT * 2 + i * 0.13, 0.13 + i * 0.012));
+      } else if (n % 2 === 0) {
+        const [first, second] = FLUTE[(n / 2 + verse * 2) % FLUTE.length];
+        flute(first, t + BEAT, BEAT * 2.8, 0.09);
+        flute(second, t + BEAT * 4, BEAT * 3.2, 0.08);
       } else {
-        let step = 2 + Math.floor(Math.random() * 3);
-        for (const beat of [0.5, 1.5, 2.5, 3]) {
-          if (Math.random() < 0.3) continue;
-          koto(SCALE[step], t + BEAT * beat + late(), 0.17, beat === 3);
-          step = Math.max(0, Math.min(SCALE.length - 1, step + (Math.random() < 0.5 ? -1 : 1)));
-        }
+        koto(SCALE[Math.floor(Math.random() * SCALE.length)], t + BEAT * 3 + late(), 0.05);
       }
     },
     chime(t) {
-      for (const [f, loud, length] of [[2093, 0.07, 2.2], [2637, 0.05, 1.8], [5274, 0.02, 0.9]]) {
+      for (const [f, loud, length] of [[2093, 0.04, 2.2], [2637, 0.03, 1.8], [5274, 0.01, 0.9]]) {
         const o = ctx.createOscillator();
         o.frequency.value = f;
         const g = ctx.createGain();
@@ -245,7 +234,7 @@ export function createPlayer(ctx: BaseAudioContext): Player {
       }
     },
     volume: (level, t) => master.gain.setTargetAtTime(level * LEVEL, t, 0.25),
-    night: (on, t) => air.frequency.setTargetAtTime(on ? 2600 : 5200, t, 0.6),
+    night: (on, t) => air.frequency.setTargetAtTime(on ? 1700 : 2800, t, 0.6),
   };
 }
 
