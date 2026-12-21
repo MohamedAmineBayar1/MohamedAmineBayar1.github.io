@@ -32,6 +32,8 @@ interface Program {
 const COLS = 24;
 /** One turn of the ring, in seconds. */
 const TURN = 95;
+/** How long the mouse has to stay on a card before the card answers, in seconds. */
+const DWELL = 0.12;
 const TRAIL_STEP = 1 / 60;
 /** How long the trail stays, in seconds. */
 const TRAIL_LIFE = 1.5;
@@ -66,6 +68,8 @@ export class Scene {
   private speed = 1;
   private stops = 0;
   private hover = -1;
+  /** The card the mouse is passing over, and for how long. */
+  private passing = { card: -1, time: 0 };
   private shown = ITEMS.map(() => 0);
   private bloom = ITEMS.map(() => 0);
   private lift = ITEMS.map(() => 0);
@@ -321,17 +325,18 @@ export class Scene {
     const opened = this.open >= 0;
 
     const aim = m.inside && m.fine && !this.reduced ? { x: (m.x / v.w) * 2 - 1, y: (m.y / v.h) * 2 - 1 } : { x: 0, y: 0 };
-    this.tilt.x = damp(this.tilt.x, aim.x, 3, dt);
-    this.tilt.y = damp(this.tilt.y, aim.y, 3, dt);
+    this.tilt.x = damp(this.tilt.x, aim.x, 1.8, dt);
+    this.tilt.y = damp(this.tilt.y, aim.y, 1.8, dt);
 
-    const hover = !opened && m.inside && m.fine ? this.pick(m.x, m.y) : -1;
+    const hover = this.hoverAfterDwell(dt, opened);
     if (hover !== this.hover) {
       this.hover = hover;
       this.opts.onHover(hover);
     }
 
     if (this.reduced) this.speed = 0;
-    this.speed = damp(this.speed, this.reduced || opened || (hover >= 0 && gallery < 0.5) ? 0 : 1, 4, dt);
+    // The ring only eases off under the mouse: stopping and starting looked like stumbling.
+    this.speed = damp(this.speed, this.reduced || opened ? 0 : hover >= 0 && gallery < 0.5 ? 0.35 : 1, 1.6, dt);
     this.turn += ((dt * Math.PI * 2) / TURN) * this.speed;
 
     const target = detailPose(v);
@@ -342,15 +347,16 @@ export class Scene {
       const centred = gallery * (1 - smooth((Math.abs(offset) - 0.15) / 0.45));
       const full = this.revealAll || this.open === i || centred > 0.5 ? 1 : 0;
       this.bloom[i] = damp(this.bloom[i], full, 3.4 * rate, dt);
-      this.lift[i] = damp(this.lift[i], hover === i ? 1 : 0, 8 * rate, dt);
+      this.lift[i] = damp(this.lift[i], hover === i ? 1 : 0, 5 * rate, dt);
       this.detail[i] = damp(this.detail[i], this.open === i ? 1 : 0, 5.5 * rate, dt);
 
       const angle = this.turn + (i / ITEMS.length) * Math.PI * 2;
       const a = orbitPose(v, angle);
-      a.x += this.tilt.x * (10 + a.z * 0.05);
-      a.y += this.tilt.y * (6 + a.z * 0.03);
-      a.w *= 1 + this.lift[i] * 0.1;
-      a.ry *= 1 - this.lift[i] * 0.5;
+      // The whole ring shifts together with the mouse. A card under the mouse gains colour and
+      // barely grows; it never turns, or it would twist each time the mouse goes by.
+      a.x += this.tilt.x * (5 + a.z * 0.016);
+      a.y += this.tilt.y * (3 + a.z * 0.01);
+      a.w *= 1 + this.lift[i] * 0.03;
       a.w *= 0.7 + 0.3 * this.shown[i];
       const b = galleryPose(v, offset);
       b.ry += this.tilt.x * 0.07;
@@ -395,6 +401,22 @@ export class Scene {
       this.goal = goal;
     } else this.goal = { x: m.x, y: m.y };
     this.brush.press = damp(this.brush.press, (m.inside || wander) && !opened ? 1 : 0, 6, dt);
+  }
+
+  /** The card the mouse rests on. It lets go only once the mouse is clearly outside, so edges don't flicker. */
+  private hoverAfterDwell(dt: number, opened: boolean) {
+    const m = this.mouse;
+    if (opened || !m.inside || !m.fine) {
+      this.passing = { card: -1, time: 0 };
+      return -1;
+    }
+    const held = this.poses[this.hover];
+    const over = this.pick(m.x, m.y);
+    if (held && over < 0 && hits(this.view, { ...held, w: held.w * 1.08 }, m.x, m.y)) return this.hover;
+    if (over !== this.passing.card) this.passing = { card: over, time: 0 };
+    this.passing.time += dt;
+    if (over === this.hover) return over;
+    return this.passing.time >= DWELL ? over : over < 0 || this.hover < 0 ? -1 : this.hover;
   }
 
   private goal = { x: 0, y: 0 };
@@ -508,7 +530,7 @@ export class Scene {
     gl.useProgram(id);
     gl.bindTexture(gl.TEXTURE_2D, this.face);
     const rise = (1 - this.faceShown) * 50 + gallery * 90;
-    const pose: Pose = { x: this.tilt.x * -7, y: b.top + b.h / 2 - this.view.h / 2 + rise + 6, z: 0, w: b.w * 1.02, rx: 0, ry: 0, rz: 0, bend: 0, alpha: 1 };
+    const pose: Pose = { x: this.tilt.x * -3, y: b.top + b.h / 2 - this.view.h / 2 + rise + 6, z: 0, w: b.w * 1.02, rx: 0, ry: 0, rz: 0, bend: 0, alpha: 1 };
     this.place(u, pose, b.h * 1.02);
     gl.uniform1f(u.uBloom, this.faceBloom);
     gl.uniform1f(u.uAlpha, alpha);

@@ -116,11 +116,11 @@ ${NOISE}
 void main() {
   vec2 p = vUv * uView;
   vec2 drift = vec2(noise(p * .012 + uTime * .35), noise(p * .012 + 40. - uTime * .3)) - .5;
-  float old = texture(uPrev, vUv + drift * 1.5 / uView).r - uSink;
+  float old = texture(uPrev, vUv + drift * .7 / uView).r - uSink;
   vec2 ab = uTo - uFrom, ap = p - uFrom;
   float k = clamp(dot(ap, ab) / max(dot(ab, ab), .0001), 0., 1.);
   float d = length(ap - ab * k) / uRadius;
-  d += (noise(p * .016 + uTime * .5) - .5) * .07;
+  d += (noise(p * .016 + uTime * .5) - .5) * .04;
   float brush = clamp(1. - d * d, 0., 1.) * uPress;
   o = vec4(max(old, brush), 0., 0., 1.);
 }`;
