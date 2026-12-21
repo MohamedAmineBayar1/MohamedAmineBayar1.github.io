@@ -72,7 +72,7 @@ export function text(ctx: Ctx, value: string, x: number, y: number, size: number
 }
 
 let dots: CanvasPattern | null = null;
-/** Manga screentone, used for every shadow. */
+/** Fine printed dots, used for every shadow. */
 export function tone(ctx: Ctx): CanvasPattern {
   if (dots) return dots;
   const tile = document.createElement('canvas');

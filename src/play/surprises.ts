@@ -31,8 +31,8 @@ export const CRANES: Crane[] = [
   {
     id: 3,
     at: tile(41.6, 13.2),
-    fact: 'My portfolio also comes as a manga.',
-    link: { label: 'Read the manga version', href: '/manga/' },
+    fact: 'I also built Footage Finder: give it a video script and it makes the video from free stock clips.',
+    link: { label: 'See it on GitHub', href: 'https://github.com/MohamedAmineBayar1/footage-finder' },
   },
   {
     id: 4,
