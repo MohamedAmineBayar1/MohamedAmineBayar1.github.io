@@ -1,5 +1,5 @@
 ﻿import { existsSync } from 'node:fs';
-const required = ['dist/index.html', 'dist/bw/index.html', 'dist/color/index.html', 'dist/play/index.html'];
+const required = ['dist/index.html', 'dist/bw/index.html', 'dist/color/index.html', 'dist/play/index.html', 'dist/orbit/index.html'];
 const missing = required.filter((file) => !existsSync(file));
 if (missing.length) {
   console.error(`missing: ${missing.join(', ')}`);

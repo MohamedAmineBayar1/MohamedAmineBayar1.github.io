@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import { ITEMS } from './items';
+import { CARD_RATIO, damp, detailPose, galleryPose, hits, orbitPose, placeOf, portraitBox, project } from './pose';
+
+const SIZES = [{ w: 1920, h: 1080 }, { w: 1366, h: 720 }, { w: 1024, h: 768 }, { w: 390, h: 844 }, { w: 360, h: 640 }];
+
+describe('scroll position', () => {
+  it('goes from the hero to the first project, then through the others', () => {
+    expect(placeOf(0, 8)).toEqual({ gallery: 0, index: 0 });
+    expect(placeOf(1, 8)).toEqual({ gallery: 1, index: 0 });
+    expect(placeOf(4.5, 8)).toEqual({ gallery: 1, index: 3.5 });
+    expect(placeOf(20, 8)).toEqual({ gallery: 1, index: 7 });
+  });
+});
+
+describe.each(SIZES)('poses at $w × $h', (v) => {
+  it('puts the front of the ring nearer and lower than the back', () => {
+    const front = orbitPose(v, 0);
+    const back = orbitPose(v, Math.PI);
+    expect(front.z).toBeGreaterThan(0);
+    expect(back.z).toBeLessThan(0);
+    expect(front.y).toBeGreaterThan(back.y);
+  });
+
+  it.each([['gallery', galleryPose(v, 0)], ['detail', detailPose(v)]])('keeps the %s card inside the window', (_n, p) => {
+    const a = project(v, p, 0, 0);
+    const b = project(v, p, 1, 1);
+    expect(a.x).toBeGreaterThanOrEqual(0);
+    expect(a.y).toBeGreaterThanOrEqual(60);
+    expect(b.x).toBeLessThanOrEqual(v.w);
+    expect(b.y).toBeLessThanOrEqual(v.h);
+    expect((b.y - a.y) / (b.x - a.x)).toBeCloseTo(CARD_RATIO, 3);
+  });
+
+  it('finds the card under the pointer', () => {
+    const p = orbitPose(v, 0.7);
+    const mid = project(v, p, 0.5, 0.5);
+    expect(hits(v, p, mid.x, mid.y)).toBe(true);
+    expect(hits(v, p, mid.x + p.w * 1.2, mid.y)).toBe(false);
+  });
+
+  it('stands the portrait on the bottom edge', () => {
+    const box = portraitBox(v);
+    expect(box.top + box.h).toBeCloseTo(v.h);
+    expect(box.top).toBeGreaterThan(80);
+  });
+});
+
+it('damps the same way at any frame rate', () => {
+  let slow = 0;
+  let fast = 0;
+  for (let i = 0; i < 30; i++) slow = damp(slow, 1, 6, 1 / 30);
+  for (let i = 0; i < 144; i++) fast = damp(fast, 1, 6, 1 / 144);
+  expect(slow).toBeCloseTo(fast, 6);
+});
+
+it('has eight different projects', () => {
+  expect(new Set(ITEMS.map((i) => i.project.id)).size).toBe(8);
+});

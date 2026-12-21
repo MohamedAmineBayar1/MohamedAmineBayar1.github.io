@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Amine Bayar · AI Engineer</title>
+    <meta name="robots" content="noindex" />
+    <meta name="description" content="Mohamed Amine Bayar, AI Engineering student at ESPRIT: eight projects in orbit. Open to a 6-month end-of-studies internship from March 2027." />
+    <meta property="og:title" content="Amine Bayar · AI Engineer" />
+    <meta property="og:description" content="Eight projects in orbit. Open to a 6-month end-of-studies internship from March 2027." />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0b1020" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#e6edfb" media="(prefers-color-scheme: light)" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b1020'/><ellipse cx='32' cy='32' rx='24' ry='9' fill='none' stroke='white' stroke-width='3.5' transform='rotate(-24 32 32)'/><circle cx='32' cy='32' r='8' fill='%23ff6a1f'/></svg>" />
+
+    <!-- Apply the saved (or OS) theme before first paint to avoid a light flash. -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('theme');
+          if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet" />
+    <link rel="preload" as="image" href="/assets/orbit_portrait.webp" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/orbit/main.tsx"></script>
+  </body>
+</html>

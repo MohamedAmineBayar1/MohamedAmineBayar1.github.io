@@ -33,6 +33,12 @@ A small Japanese town in cherry blossom season to walk through, where each build
 Code in `src/play/`; project text comes from `src/i18n/en.ts`. The homepage offers it in a welcome popup
 (`src/simple/Welcome.tsx`, once per browser tab) and with a Play button in its top bar.
 
+## Orbit version (draft): `/orbit/`
+
+Eight project cards circle a portrait; scrolling lines them up, a click opens one. Drawn with plain WebGL 2
+(`src/orbit/scene.ts`, `shaders.ts`), layout maths in `pose.ts`, card pictures drawn by code in `art.ts`.
+Project text comes from `src/i18n/en.ts`; the order and short names are in `items.ts`. Not linked from the homepage.
+
 ## Deploy
 
 Every push to `main` builds the site and publishes it to GitHub Pages
