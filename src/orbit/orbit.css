@@ -329,10 +329,16 @@ ol {
   font-weight: 500;
 }
 
-.switch {
+.switches {
   position: absolute;
   right: clamp(16px, 2.4vw, 36px);
   bottom: clamp(20px, 4vh, 40px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.switch {
   display: inline-flex;
   align-items: center;
   gap: 12px;
@@ -845,26 +851,24 @@ footer {
   color: var(--soft);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .caption > * {
-    animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-  }
+.orbit[data-motion='on'] .caption > * {
+  animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
 
-  .caption > :nth-child(2) {
-    animation-delay: 0.05s;
-  }
+.orbit[data-motion='on'] .caption > :nth-child(2) {
+  animation-delay: 0.05s;
+}
 
-  .caption > :nth-child(3) {
-    animation-delay: 0.1s;
-  }
+.orbit[data-motion='on'] .caption > :nth-child(3) {
+  animation-delay: 0.1s;
+}
 
-  .detail article {
-    animation: rise 0.6s 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
-  }
+.orbit[data-motion='on'] .detail article {
+  animation: rise 0.6s 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
 
-  .cue svg {
-    animation: nudge 1.8s ease-in-out infinite;
-  }
+.orbit[data-motion='on'] .cue svg {
+  animation: nudge 1.8s ease-in-out infinite;
 }
 
 @keyframes rise {
@@ -913,10 +917,17 @@ footer {
     font-size: 21px;
   }
 
-  .hero-hud .switch {
+  .switches {
     left: 16px;
-    right: auto;
+    right: 16px;
     bottom: 12px;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .switch {
+    gap: 8px;
+    font-size: 14px;
   }
 
   .close {

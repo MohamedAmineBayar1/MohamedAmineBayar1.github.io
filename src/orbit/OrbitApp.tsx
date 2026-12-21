@@ -8,25 +8,16 @@ import { ITEMS } from './items';
 import Name from './Name';
 import { portraitBox, stepOf } from './pose';
 import { Scene, type Frame } from './scene';
+import { useMotion } from './useMotion';
 import { readView } from './view';
-
-function useReducedMotion() {
-  const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
-  useEffect(() => {
-    const mq = matchMedia('(prefers-reduced-motion: reduce)');
-    const onChange = () => setReduced(mq.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-  return reduced;
-}
 
 const LAST = ITEMS.length - 1;
 
 /** The portfolio as eight project cards circling a portrait; scrolling lines them up, a click opens one. */
 export default function OrbitApp() {
   const { theme, toggle } = useTheme();
-  const reduced = useReducedMotion();
+  const { motion, toggleMotion } = useMotion();
+  const reduced = !motion;
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const pill = useRef<HTMLDivElement>(null);
@@ -160,7 +151,7 @@ export default function OrbitApp() {
   const item = ITEMS[active];
 
   return (
-    <div ref={root} className={`orbit ${flat ? 'flat' : ''}`} data-phase={phase} style={vars}>
+    <div ref={root} className={`orbit ${flat ? 'flat' : ''}`} data-phase={phase} data-motion={motion ? 'on' : 'off'} style={vars}>
       <div className="sky" aria-hidden />
 
       <header className="bar" inert={open >= 0}>
@@ -211,9 +202,14 @@ export default function OrbitApp() {
             {!flat && (
               <>
                 <button type="button" className="cue" onClick={() => go(0)}>Scroll to explore <ArrowDown aria-hidden /></button>
-                <button type="button" role="switch" aria-checked={revealAll} className="switch" onClick={() => setRevealAll((r) => !r)}>
-                  Show all in colour <span aria-hidden />
-                </button>
+                <div className="switches">
+                  <button type="button" role="switch" aria-checked={motion} className="switch" onClick={toggleMotion}>
+                    Motion <span aria-hidden />
+                  </button>
+                  <button type="button" role="switch" aria-checked={revealAll} className="switch" onClick={() => setRevealAll((r) => !r)}>
+                    Show all in colour <span aria-hidden />
+                  </button>
+                </div>
               </>
             )}
           </div>
