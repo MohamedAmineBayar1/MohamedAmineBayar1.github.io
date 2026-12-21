@@ -43,7 +43,6 @@ export class Scene {
   open = -1;
   revealAll = false;
   dark = true;
-  reduced = false;
 
   private gl: WebGL2RenderingContext;
   private card!: Program;
@@ -220,7 +219,7 @@ export class Scene {
     };
     const move = (e: PointerEvent) => {
       const m = this.mouse;
-      if (m.inside && e.pointerType === 'mouse' && !this.reduced && this.open < 0) this.owed += carry(this.view, e.clientX - m.x, e.clientY - m.y, e.clientX);
+      if (m.inside && e.pointerType === 'mouse' && this.open < 0) this.owed += carry(this.view, e.clientX - m.x, e.clientY - m.y, e.clientX);
       m.x = e.clientX;
       m.y = e.clientY;
       m.fine = e.pointerType === 'mouse' || e.pointerType === 'pen';
@@ -315,7 +314,7 @@ export class Scene {
     const n = ITEMS.length;
     const want = window.scrollY / stepOf(this.view);
     const near = Math.abs(want - this.stops) < 0.0005;
-    this.stops = near || this.reduced ? want : damp(this.stops, want, 9, dt);
+    this.stops = near ? want : damp(this.stops, want, 9, dt);
     const { gallery, index } = placeOf(this.stops, n);
     const covered = clamp(((this.stops - n) * stepOf(this.view)) / this.view.h);
     const active = Math.round(placeOf(want, n).index);
@@ -332,7 +331,7 @@ export class Scene {
     const m = this.mouse;
     const opened = this.open >= 0;
 
-    const aim = m.inside && m.fine && !this.reduced ? { x: (m.x / v.w) * 2 - 1, y: (m.y / v.h) * 2 - 1 } : { x: 0, y: 0 };
+    const aim = m.inside && m.fine ? { x: (m.x / v.w) * 2 - 1, y: (m.y / v.h) * 2 - 1 } : { x: 0, y: 0 };
     this.lead.x = damp(this.lead.x, aim.x, 5.5, dt);
     this.lead.y = damp(this.lead.y, aim.y, 5.5, dt);
     this.tilt.x = damp(this.tilt.x, this.lead.x, 5.5, dt);
@@ -344,9 +343,8 @@ export class Scene {
       this.opts.onHover(hover);
     }
 
-    if (this.reduced) this.speed = 0;
     // The ring only eases off under the mouse: stopping and starting looked like stumbling.
-    this.speed = damp(this.speed, this.reduced || opened ? 0 : hover >= 0 && gallery < 0.5 ? 0.35 : 1, 1.6, dt);
+    this.speed = damp(this.speed, opened ? 0 : hover >= 0 && gallery < 0.5 ? 0.35 : 1, 1.6, dt);
     this.turn += ((dt * Math.PI * 2) / TURN) * this.speed;
     // The ring follows with a little weight: it eases into the movement and glides to a stop.
     this.owed = clamp(this.owed, -0.9, 0.9);
@@ -356,14 +354,13 @@ export class Scene {
 
     const target = detailPose(v);
     for (let i = 0; i < ITEMS.length; i++) {
-      const rate = this.reduced ? 1000 : 1;
-      if (this.art[i]) this.shown[i] = damp(this.shown[i], 1, 3.5 * rate, dt);
+      if (this.art[i]) this.shown[i] = damp(this.shown[i], 1, 3.5, dt);
       const offset = i - index;
       const centred = gallery * (1 - smooth((Math.abs(offset) - 0.15) / 0.45));
       const full = this.revealAll || this.open === i || centred > 0.5 ? 1 : 0;
-      this.bloom[i] = damp(this.bloom[i], full, 3.4 * rate, dt);
-      this.lift[i] = damp(this.lift[i], hover === i ? 1 : 0, 5 * rate, dt);
-      this.detail[i] = damp(this.detail[i], this.open === i ? 1 : 0, 5.5 * rate, dt);
+      this.bloom[i] = damp(this.bloom[i], full, 3.4, dt);
+      this.lift[i] = damp(this.lift[i], hover === i ? 1 : 0, 5, dt);
+      this.detail[i] = damp(this.detail[i], this.open === i ? 1 : 0, 5.5, dt);
 
       const angle = this.turn + (i / ITEMS.length) * Math.PI * 2;
       const a = orbitPose(v, angle, this.tilt);
@@ -371,7 +368,7 @@ export class Scene {
       // card, so nothing jumps when the mouse crosses an edge.
       const dx = m.x - v.w / 2 - a.x;
       const dy = m.y - v.h / 2 - a.y;
-      const near = m.inside && m.fine && !this.reduced ? Math.exp(-(dx * dx + dy * dy) / (240 * 240)) : 0;
+      const near = m.inside && m.fine ? Math.exp(-(dx * dx + dy * dy) / (240 * 240)) : 0;
       const pull = this.pull[i];
       pull.x = damp(pull.x, dx * near * 0.16, 5, dt);
       pull.y = damp(pull.y, dy * near * 0.16, 5, dt);
@@ -411,12 +408,12 @@ export class Scene {
     // -1 stands for the portrait, at z = 0.
     this.order = [-1, ...ITEMS.keys()].sort((a, b) => (a < 0 ? 0 : this.poses[a].z + away(a)) - (b < 0 ? 0 : this.poses[b].z + away(b)));
 
-    if (this.face) this.faceShown = damp(this.faceShown, 1, this.reduced ? 1000 : 3, dt);
+    if (this.face) this.faceShown = damp(this.faceShown, 1, 3, dt);
     this.faceBloom = damp(this.faceBloom, this.revealAll ? 1 : 0, 3, dt);
 
     // The brush follows the mouse a little late, like something liquid. On its own, it wanders.
     const alone = !m.inside && now - m.at > (m.at < 0 ? 0 : 1400);
-    const wander = alone && !this.reduced && gallery < 0.4 && !opened;
+    const wander = alone && gallery < 0.4 && !opened;
     if (wander) {
       const t = this.clock * 0.55;
       const goal = { x: v.w * (0.5 + 0.36 * Math.sin(t)), y: v.h * (0.55 + 0.17 * Math.sin(t * 2.1 + 0.6)) };

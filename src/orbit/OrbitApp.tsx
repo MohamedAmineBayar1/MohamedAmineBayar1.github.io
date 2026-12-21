@@ -8,7 +8,6 @@ import { ITEMS } from './items';
 import Name from './Name';
 import { portraitBox, stepOf } from './pose';
 import { Scene, type Frame } from './scene';
-import { useMotion } from './useMotion';
 import { readView } from './view';
 
 const LAST = ITEMS.length - 1;
@@ -16,8 +15,6 @@ const LAST = ITEMS.length - 1;
 /** The portfolio as eight project cards circling a portrait; scrolling lines them up, a click opens one. */
 export default function OrbitApp() {
   const { theme, toggle } = useTheme();
-  const { motion, toggleMotion } = useMotion();
-  const reduced = !motion;
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const pill = useRef<HTMLDivElement>(null);
@@ -69,8 +66,8 @@ export default function OrbitApp() {
 
   useEffect(() => {
     if (!scene.current) return;
-    Object.assign(scene.current, { dark: theme === 'dark', reduced, revealAll, open });
-  }, [theme, reduced, revealAll, open]);
+    Object.assign(scene.current, { dark: theme === 'dark', revealAll, open });
+  }, [theme, revealAll, open]);
 
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
@@ -86,8 +83,8 @@ export default function OrbitApp() {
 
   /** Scroll to a project; -1 is the opening screen. */
   const go = useCallback(
-    (i: number) => window.scrollTo({ top: stopTop(i), behavior: reduced ? 'instant' : 'smooth' }),
-    [reduced, stopTop],
+    (i: number) => window.scrollTo({ top: stopTop(i), behavior: 'smooth' }),
+    [stopTop],
   );
 
   const show = useCallback((i: number, fromList = false) => {
@@ -151,7 +148,7 @@ export default function OrbitApp() {
   const item = ITEMS[active];
 
   return (
-    <div ref={root} className={`orbit ${flat ? 'flat' : ''}`} data-phase={phase} data-motion={motion ? 'on' : 'off'} style={vars}>
+    <div ref={root} className={`orbit ${flat ? 'flat' : ''}`} data-phase={phase} style={vars}>
       <div className="sky" aria-hidden />
 
       <header className="bar" inert={open >= 0}>
@@ -202,14 +199,9 @@ export default function OrbitApp() {
             {!flat && (
               <>
                 <button type="button" className="cue" onClick={() => go(0)}>Scroll to explore <ArrowDown aria-hidden /></button>
-                <div className="switches">
-                  <button type="button" role="switch" aria-checked={motion} className="switch" onClick={toggleMotion}>
-                    Motion <span aria-hidden />
-                  </button>
-                  <button type="button" role="switch" aria-checked={revealAll} className="switch" onClick={() => setRevealAll((r) => !r)}>
-                    Show all in colour <span aria-hidden />
-                  </button>
-                </div>
+                <button type="button" role="switch" aria-checked={revealAll} className="switch" onClick={() => setRevealAll((r) => !r)}>
+                  Show all in colour <span aria-hidden />
+                </button>
               </>
             )}
           </div>
@@ -227,7 +219,7 @@ export default function OrbitApp() {
                 <button type="button" className="round" onClick={() => go(active - 1)} aria-label={active ? 'Previous project' : 'Back to the start'}>
                   {active ? <ArrowLeft aria-hidden /> : <ArrowUp aria-hidden />}
                 </button>
-                <button type="button" className="round" onClick={() => (active === LAST ? document.getElementById('about')?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth' }) : go(active + 1))} aria-label={active === LAST ? 'On to the About section' : 'Next project'}>
+                <button type="button" className="round" onClick={() => (active === LAST ? document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' }) : go(active + 1))} aria-label={active === LAST ? 'On to the About section' : 'Next project'}>
                   {active === LAST ? <ArrowDown aria-hidden /> : <ArrowRight aria-hidden />}
                 </button>
               </div>
