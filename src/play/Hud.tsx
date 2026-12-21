@@ -3,11 +3,11 @@ import { PLACES, type Side } from './places';
 import type { PlaceId } from './world';
 
 export const LOOK: Record<PlaceId, { icon: LucideIcon; color: string }> = {
-  er: { icon: HeartPulse, color: '#ff8f85' },
-  school: { icon: GraduationCap, color: '#ffd400' },
-  hangar: { icon: Plane, color: '#8fb4ff' },
-  lab: { icon: FlaskConical, color: '#7fdccf' },
-  library: { icon: BookOpen, color: '#ffb27d' },
+  er: { icon: HeartPulse, color: '#f59a8c' },
+  school: { icon: GraduationCap, color: '#ffcb47' },
+  hangar: { icon: Plane, color: '#a9bfe6' },
+  lab: { icon: FlaskConical, color: '#9ed0c4' },
+  library: { icon: BookOpen, color: '#f8a6c2' },
 };
 
 /** Always on top: the way to the CV, to contact, and out of the game. */

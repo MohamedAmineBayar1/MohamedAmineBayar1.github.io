@@ -1,14 +1,14 @@
 import { useEffect, useImperativeHandle, useRef, type Ref } from 'react';
-import { AMBULANCE, BUILDINGS, JAR, LAMPS, POTS, START, TILE, TREES, WORLD_H, WORLD_W, buildingAt, doorOf, findPath, moveBy, placeAt, type PlaceId, type Point } from './world';
+import { AMBULANCE, BUILDINGS, BIG_TREE, LAMPS, POTS, START, TILE, TORII, TREES, WORLD_H, WORLD_W, buildingAt, doorOf, findPath, moveBy, placeAt, type PlaceId, type Point } from './world';
 import type { Side } from './places';
-import { CATS, ORANGES, PET_REACH, PICK_REACH, near as within } from './surprises';
+import { CATS, CRANES, PET_REACH, PICK_REACH, near as within } from './surprises';
 import { TOUR_SPEED } from './tour';
 import { TOP, drawBuilding } from './draw/buildings';
 import { drawGround, drawWaves } from './draw/ground';
 import { drawHero, type Facing } from './draw/hero';
 import type { Ctx } from './draw/ink';
 import { drawNight } from './draw/night';
-import { drawAmbulance, drawBoat, drawCat, drawHearts, drawJar, drawLamp, drawMarker, drawOrange, drawPot, drawTree } from './draw/props';
+import { drawAmbulance, drawBigTree, drawBoat, drawCat, drawCrane, drawHearts, drawLamp, drawMarker, drawPetals, drawPot, drawTorii, drawTree } from './draw/props';
 
 export interface TownHandle {
   goTo: (id: PlaceId) => void;
@@ -30,7 +30,7 @@ interface Props {
   onNear: (id: PlaceId | null) => void;
   onEnter: (id: PlaceId) => void;
   found: ReadonlySet<number>;
-  onOrange: (id: number) => void;
+  onCrane: (id: number) => void;
   /** Standing next to a cat. */
   onCat: (close: boolean) => void;
   onPet: () => void;
@@ -208,7 +208,7 @@ export default function Town(props: Props) {
         latest.current.onNear(near);
       }
       game.hearts = game.hearts.map((h) => Math.max(0, h - dt));
-      for (const o of ORANGES) if (!latest.current.found.has(o.id) && within(game.pos, o.at, PICK_REACH)) latest.current.onOrange(o.id);
+      for (const o of CRANES) if (!latest.current.found.has(o.id) && within(game.pos, o.at, PICK_REACH)) latest.current.onCrane(o.id);
       const cat = CATS.findIndex((c) => within(game.pos, c.at, PET_REACH));
       if (cat !== game.cat) {
         game.cat = cat;
@@ -263,7 +263,7 @@ export default function Town(props: Props) {
         const W = b.w * TILE;
         const x = b.col * TILE;
         const y = (b.row + b.h) * TILE;
-        add(x + W / 2, y, W / 2 + 40, 330, () => {
+        add(x + W / 2, y, W / 2 + 40, 370, () => {
           ctx.translate(-W / 2, 0);
           drawBuilding(ctx, b, t);
         });
@@ -271,20 +271,22 @@ export default function Town(props: Props) {
       TREES.forEach(([c, r], i) => add((c + 0.5) * TILE, (r + 0.8) * TILE, 60, 100, () => drawTree(ctx, t, i)));
       LAMPS.forEach(([c, r]) => add((c + 0.5) * TILE, (r + 0.85) * TILE, 30, 110, () => drawLamp(ctx)));
       POTS.forEach(([c, r], i) => add((c + 0.5) * TILE, (r + 0.85) * TILE, 30, 60, () => drawPot(ctx, i)));
-      add((JAR.col + 1) * TILE, (JAR.row + 2) * TILE - 6, 70, 190, () => drawJar(ctx, t));
+      add((BIG_TREE.col + 1) * TILE, (BIG_TREE.row + 2) * TILE - 6, 100, 200, () => drawBigTree(ctx, t));
+      add(22 * TILE, (TORII[0][1] + 0.7) * TILE, 110, 150, () => drawTorii(ctx));
       add(AMBULANCE.col * TILE, (AMBULANCE.row + 1) * TILE, 130, 90, () => drawAmbulance(ctx, t, latest.current.reduced));
       CATS.forEach((c, i) => add(c.at.x, c.at.y, 30, 120, () => {
         drawCat(ctx, t + i * 3, c.coat);
         if (game.hearts[i] > 0) drawHearts(ctx, 1 - game.hearts[i] / HEARTS);
       }));
-      for (const o of ORANGES) if (!latest.current.found.has(o.id)) add(o.at.x, o.at.y, 20, 40, () => drawOrange(ctx, t, o.id));
-      add(11 * TILE, 27.6 * TILE, 70, 90, () => drawBoat(ctx, t, '#0553f5'));
-      add(33 * TILE, 28 * TILE, 70, 90, () => drawBoat(ctx, t + 2, '#ef3b2d'));
+      for (const o of CRANES) if (!latest.current.found.has(o.id)) add(o.at.x, o.at.y, 20, 40, () => drawCrane(ctx, t, o.id));
+      add(11 * TILE, 27.6 * TILE, 70, 90, () => drawBoat(ctx, t, '#2c4f8f'));
+      add(33 * TILE, 28 * TILE, 70, 90, () => drawBoat(ctx, t + 2, '#a94f3c'));
       add(game.pos.x, game.pos.y, 40, 90, () => {
         ctx.scale(1.2, 1.2);
         drawHero(ctx, game.facing, game.walk, game.moving);
       });
       items.sort((a, b) => a.y - b.y).forEach((i) => i.paint());
+      drawPetals(ctx, t, { ...cam, w, h });
       if (dusk > 0) drawNight(ctx, dusk, t, { ...cam, w, h }, game.pos);
       // Markers go last, so they stay bright at night.
       for (const b of BUILDINGS) at((b.col + b.w / 2) * TILE, (b.row + b.h) * TILE - TOP[b.id] - 12, () => drawMarker(ctx, t, latest.current.visited.has(b.id)));
@@ -337,7 +339,7 @@ export default function Town(props: Props) {
       ref={canvasRef}
       className="absolute inset-0 h-full w-full cursor-pointer touch-none"
       role="img"
-      aria-label="A small seaside town with an emergency room, a school, an aircraft hangar, a clinical trials lab and a library. Use the places buttons below to visit them."
+      aria-label="A small Japanese seaside town in cherry blossom season, with an emergency room, a school, an aircraft hangar, a clinical trials lab and a library. Use the places buttons below to visit them."
       onPointerDown={(e) => {
         if (e.button !== 0) return;
         e.currentTarget.setPointerCapture(e.pointerId);

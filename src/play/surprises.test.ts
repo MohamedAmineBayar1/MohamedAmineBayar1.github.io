@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { CATS, ORANGES, PET_REACH, PICK_REACH, near } from './surprises';
+import { CATS, CRANES, PET_REACH, PICK_REACH, near } from './surprises';
 import { START, doorOf, findPath, isSolid, placeAt } from './world';
 import { STOP_MS, TOUR, TOUR_SPEED } from './tour';
 import { PLACES } from './places';
 
 describe('surprises', () => {
-  it('every orange lies on open ground and can be reached on foot', () => {
-    for (const o of ORANGES) {
+  it('every crane lies on open ground and can be reached on foot', () => {
+    for (const o of CRANES) {
       expect(isSolid(o.at.x, o.at.y)).toBe(false);
       expect(near(findPath(START, o.at).at(-1)!, o.at, PICK_REACH)).toBe(true);
       expect(near(START, o.at, PICK_REACH * 2)).toBe(false);

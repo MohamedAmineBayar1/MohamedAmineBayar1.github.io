@@ -1,20 +1,24 @@
 export const C = {
-  ink: '#17161d',
-  wall: '#fffaf0',
-  shade: '#d5def0',
-  blue: '#0553f5',
-  red: '#ef3b2d',
-  yellow: '#ffd400',
+  ink: '#231c29',
+  wall: '#fff9ee',
+  blue: '#2c4f8f',
+  red: '#d23a26',
+  yellow: '#ffcb47',
   lime: '#c6ff3d',
-  orange: '#ff8a1f',
-  grass: '#a7cf5b',
-  leaf: '#3f8f3a',
-  path: '#ffe9bd',
-  sand: '#ffd98c',
-  sea: '#21b3cd',
-  clay: '#d9653b',
-  teal: '#17a398',
-  glass: '#9be0f5',
+  grass: '#b9d68c',
+  leaf: '#4c8551',
+  path: '#f5e9d6',
+  sand: '#f3dfb6',
+  sea: '#4a9cbd',
+  clay: '#a94f3c',
+  teal: '#3b8a80',
+  glass: '#fff3d3',
+  sakura: '#f8a6c2',
+  blush: '#ffd3e2',
+  rose: '#e2608f',
+  wood: '#7a4c36',
+  stone: '#bdbcc3',
+  tile: '#4b566f',
 };
 
 export type Ctx = CanvasRenderingContext2D;
@@ -59,12 +63,12 @@ export function line(ctx: Ctx, points: number[], width = 3, color = C.ink) {
   ctx.stroke();
 }
 
-export function text(ctx: Ctx, value: string, x: number, y: number, size: number, fill: string) {
-  ctx.font = `${size}px Bangers, Impact, sans-serif`;
+export function text(ctx: Ctx, value: string, x: number, y: number, size: number, fill: string, maxWidth?: number) {
+  ctx.font = `800 ${size}px 'Shippori Mincho', 'Yu Mincho', 'Hiragino Mincho ProN', serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = fill;
-  ctx.fillText(value, x, y);
+  ctx.fillText(value, x, y, maxWidth);
 }
 
 let dots: CanvasPattern | null = null;

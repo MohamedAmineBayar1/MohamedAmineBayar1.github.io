@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUILDINGS, JAR, START, TILE, WORLD_H, WORLD_W, buildingAt, doorOf, findPath, isSolid, moveBy, placeAt } from './world';
+import { BUILDINGS, BIG_TREE, START, TILE, WORLD_H, WORLD_W, buildingAt, doorOf, findPath, isSolid, moveBy, placeAt } from './world';
 
 const end = (to: { x: number; y: number }) => findPath(START, to).at(-1) ?? START;
 
@@ -30,10 +30,10 @@ describe('town', () => {
     }
   });
 
-  it('ends on walkable ground for taps on buildings, the jar, the sea and outside the map', () => {
+  it('ends on walkable ground for taps on buildings, the big tree, the sea and outside the map', () => {
     const taps = [
       ...BUILDINGS.map((b) => ({ x: (b.col + 1) * TILE, y: (b.row + 1) * TILE })),
-      { x: (JAR.col + 1) * TILE, y: (JAR.row + 1) * TILE },
+      { x: (BIG_TREE.col + 1) * TILE, y: (BIG_TREE.row + 1) * TILE },
       { x: 600, y: WORLD_H - 10 },
       { x: -500, y: -500 },
       { x: WORLD_W + 500, y: WORLD_H + 500 },
@@ -49,7 +49,7 @@ describe('town', () => {
     expect(moved.x).toBe(below.x + 5);
   });
 
-  it('walks around the jar when heading straight up from the start', () => {
+  it('walks around the big tree when heading straight up from the start', () => {
     let pos = START;
     for (let i = 0; i < 300; i++) pos = moveBy(pos, 0, -4);
     expect(placeAt(pos)).toBe('school');

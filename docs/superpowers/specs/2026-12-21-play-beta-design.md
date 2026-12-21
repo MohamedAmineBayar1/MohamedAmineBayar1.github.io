@@ -58,3 +58,10 @@ readable, focusable and selectable. A game engine (Phaser) was ruled out: about 
 - Each card opens with a small moving picture of what the project does; it plays once, with replay.
 - Surprises: two cats to pet and five hidden oranges with facts taken from the site and CV.
 - Visit counts through GoatCounter, off until Amine adds an account code. No French version.
+
+## Japanese theme (2026-12-21)
+
+- Replaces the Nabeul look: cherry trees with drifting petals, tiled roofs, paper windows, door
+  curtains in kanji, a torii gate, stone lanterns, raked gravel and a pagoda library.
+- Music is "Sakura Sakura" (traditional, public domain) on a generated koto and bamboo flute.
+- The hidden oranges are now paper cranes. Visit counts are removed.

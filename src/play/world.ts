@@ -31,22 +31,25 @@ export const BUILDINGS: Building[] = [
   { id: 'lab', col: 32, row: 16, w: 8, h: 4 },
 ];
 
-/** The big jar in the plaza, in tiles. */
-export const JAR = { col: 21, row: 13, w: 2, h: 2 };
+/** The old cherry tree in the plaza, in tiles. */
+export const BIG_TREE = { col: 21, row: 13, w: 2, h: 2 };
 
-/** Orange trees, by the tile their trunk stands on. */
+/** Cherry trees and pines, by the tile their trunk stands on. */
 export const TREES: [number, number][] = [
   [2, 3], [14, 4], [15, 7], [28, 4], [29, 7], [2, 11], [42, 11], [2, 14], [14, 14], [16, 17],
   [28, 17], [30, 14], [42, 15], [14, 22], [29, 22], [2, 22], [41, 22], [17, 13], [26, 13],
 ];
 
-/** Other solid tiles: parked ambulance, pots, benches. */
+/** Other solid tiles: parked ambulance, bonsai. */
 export const AMBULANCE = { col: 12, row: 8, w: 3, h: 1 };
 export const POTS: [number, number][] = [
-  [17, 8], [26, 8], [3, 20], [12, 20], [31, 20], [40, 20], [19, 23], [25, 23],
+  [17, 8], [26, 8], [3, 20], [12, 20], [31, 20], [40, 20],
 ];
 
-/** Street lamps, lit at night. */
+/** Feet of the gate on the path to the sea. */
+export const TORII: [number, number][] = [[20, 23], [23, 23]];
+
+/** Stone lanterns, lit at night. */
 export const LAMPS: [number, number][] = [
   [13, 12], [31, 12], [19, 19], [24, 19], [14, 19], [30, 19], [16, 23], [28, 23], [28, 8],
 ];
@@ -59,8 +62,8 @@ block(0, 0, COLS, 2);
 block(0, 0, 1, ROWS);
 block(COLS - 1, 0, 1, ROWS);
 block(0, SEA_ROW, COLS, ROWS - SEA_ROW);
-[...BUILDINGS, JAR, AMBULANCE].forEach((b) => block(b.col, b.row, b.w, b.h));
-[...TREES, ...POTS, ...LAMPS].forEach(([c, r]) => block(c, r));
+[...BUILDINGS, BIG_TREE, AMBULANCE].forEach((b) => block(b.col, b.row, b.w, b.h));
+[...TREES, ...POTS, ...LAMPS, ...TORII].forEach(([c, r]) => block(c, r));
 
 const solidTile = (c: number, r: number) => c < 0 || r < 0 || c >= COLS || r >= ROWS || solid[r * COLS + c] === 1;
 

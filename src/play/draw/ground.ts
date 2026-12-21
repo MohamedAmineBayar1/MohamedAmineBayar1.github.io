@@ -1,4 +1,4 @@
-import { AMBULANCE, BUILDINGS, COLS, JAR, SEA_ROW, TILE, WORLD_H, WORLD_W } from '../world';
+import { AMBULANCE, BUILDINGS, COLS, BIG_TREE, SEA_ROW, TILE, TREES, WORLD_H, WORLD_W } from '../world';
 import { C, circle, line, scatter, tone, type Ctx } from './ink';
 
 const T = TILE;
@@ -40,16 +40,16 @@ export function drawGround(ctx: Ctx) {
     const x = scatter(i) * WORLD_W;
     const y = scatter(i + 999) * SHORE;
     if (i % 6 === 0) {
-      circle(ctx, x, y, 3.2, i % 12 ? '#fff' : C.yellow, 0);
-      circle(ctx, x, y, 1.3, C.orange, 0);
-    } else line(ctx, [x - 4, y - 5, x, y, x + 1, y - 7, x + 2, y, x + 6, y - 4], 1.8, '#6f9f38');
+      circle(ctx, x, y, 3.2, i % 12 ? '#fff' : C.blush, 0);
+      circle(ctx, x, y, 1.3, C.yellow, 0);
+    } else line(ctx, [x - 4, y - 5, x, y, x + 1, y - 7, x + 2, y, x + 6, y - 4], 1.8, '#86ab58');
   }
 
   // Beach
   shoreline(ctx, SHORE - 74);
   ctx.fillStyle = C.sand;
   ctx.fill();
-  for (let i = 0; i < 160; i++) circle(ctx, scatter(i + 50) * WORLD_W, SHORE - 58 + scatter(i + 77) * 50, 1.6, '#dfae5a', 0);
+  for (let i = 0; i < 160; i++) circle(ctx, scatter(i + 50) * WORLD_W, SHORE - 58 + scatter(i + 77) * 50, 1.6, '#d9bd86', 0);
 
   // Paths: one ink outline around all of them, then the fill.
   pathShape(ctx, 3);
@@ -63,35 +63,44 @@ export function drawGround(ctx: Ctx) {
   for (let i = 0; i < 520; i++) {
     const x = Math.floor(scatter(i + 7) * COLS) * T;
     const y = Math.floor(scatter(i + 3) * 27 * 2) * (T / 2);
-    line(ctx, i % 2 ? [x + 6, y, x + 26, y] : [x + 26, y, x + 26, y + 13], 2, '#e8c98d');
+    line(ctx, i % 2 ? [x + 6, y, x + 26, y] : [x + 26, y, x + 26, y + 13], 2, '#dfccb0');
   }
   ctx.restore();
 
-  // Plaza tile rings, a nod to Nabeul's ceramics.
-  const cx = 22 * T;
-  const cy = 14.6 * T;
+  // Raked gravel around the old cherry tree
   ctx.save();
-  ctx.translate(cx, cy);
+  ctx.translate(22 * T, 14.6 * T);
   ctx.scale(1, 0.78);
-  for (let i = 0; i < 32; i++) {
-    ctx.rotate((Math.PI * 2) / 32);
-    ctx.beginPath();
-    ctx.moveTo(0, -158);
-    ctx.lineTo(11, -145);
-    ctx.lineTo(0, -132);
-    ctx.lineTo(-11, -145);
-    ctx.closePath();
-    ctx.fillStyle = i % 2 ? C.blue : C.clay;
-    ctx.fill();
-  }
-  ctx.strokeStyle = C.blue;
+  circle(ctx, 0, 0, 172, '#e9dfd0', 0);
+  ctx.strokeStyle = '#cbbda9';
   ctx.lineWidth = 3;
-  for (const r of [124, 166]) {
+  for (let r = 74; r <= 172; r += 14) {
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.stroke();
   }
   ctx.restore();
+
+  // Fallen petals, thickest under the trees
+  const petal = (x: number, y: number, i: number) => {
+    ctx.beginPath();
+    ctx.ellipse(x, y, 3.6, 2.1, scatter(i) * 3, 0, Math.PI * 2);
+    ctx.fillStyle = i % 3 ? '#f9b4cb' : '#fff0f5';
+    ctx.fill();
+  };
+  TREES.forEach(([c, r], n) => {
+    for (let i = 0; i < 26; i++) {
+      const a = scatter(n * 31 + i) * Math.PI * 2;
+      const d = Math.sqrt(scatter(n * 17 + i + 400)) * 74;
+      petal((c + 0.5) * T + Math.cos(a) * d, (r + 0.8) * T + Math.sin(a) * d * 0.6, n * 31 + i);
+    }
+  });
+  for (let i = 0; i < 170; i++) {
+    const a = scatter(i + 600) * Math.PI * 2;
+    const d = Math.sqrt(scatter(i + 900)) * 185;
+    petal(22 * T + Math.cos(a) * d, 14.6 * T + Math.sin(a) * d * 0.75, i);
+  }
+  for (let i = 0; i < 260; i++) petal(scatter(i + 1300) * WORLD_W, scatter(i + 1700) * (SHORE - 20), i);
 
   // Sea
   shoreline(ctx, SHORE - 10);
@@ -103,9 +112,16 @@ export function drawGround(ctx: Ctx) {
   ctx.strokeStyle = C.ink;
   ctx.lineWidth = 3;
   ctx.stroke();
-  shoreline(ctx, SHORE + 80);
-  ctx.fillStyle = '#148fb0';
-  ctx.fill();
+  // Overlapping wave scales, as on old textiles
+  ctx.save();
+  shoreline(ctx, SHORE + 46);
+  ctx.clip();
+  for (let row = 0; row < 12; row++) {
+    for (let x = -30; x < WORLD_W + 60; x += 56) {
+      for (const [r, color] of [[28, '#2f7da3'], [20, '#5fabc8'], [12, '#2f7da3'], [5, '#5fabc8']] as const) circle(ctx, x + (row % 2) * 28, SHORE + 62 + row * 14, r, color, 0);
+    }
+  }
+  ctx.restore();
 
   // Screentone shadows, falling to the right of anything tall.
   ctx.fillStyle = tone(ctx);
@@ -121,7 +137,7 @@ export function drawGround(ctx: Ctx) {
     ctx.fill();
   }
   ctx.beginPath();
-  ctx.ellipse((JAR.col + 1) * T + 14, (JAR.row + 2) * T - 8, 62, 24, 0, 0, Math.PI * 2);
+  ctx.ellipse((BIG_TREE.col + 1) * T + 14, (BIG_TREE.row + 2) * T - 8, 62, 24, 0, 0, Math.PI * 2);
   ctx.fill();
 }
 

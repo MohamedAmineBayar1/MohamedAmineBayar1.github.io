@@ -8,9 +8,8 @@ import { Badges, TopBar } from './Hud';
 import PlaceCard from './PlaceCard';
 import { PLACES, cardSide, placeById } from './places';
 import TourCard from './TourCard';
-import { ORANGES } from './surprises';
+import { CRANES } from './surprises';
 import { STOP_MS, TOUR } from './tour';
-import { startTracking, track } from './track';
 import Confetti from './Confetti';
 import Town, { type TownHandle } from './Town';
 import { useMusic } from './music';
@@ -49,21 +48,13 @@ export default function PlayApp() {
   const [tour, setTour] = useState<{ index: number; leg: number; arrived: boolean; paused: boolean } | null>(null);
   const legs = useRef(0);
   const [found, setFound] = useState<ReadonlySet<number>>(new Set());
-  const [orange, setOrange] = useState<number | null>(null);
+  const [crane, setCrane] = useState<number | null>(null);
   const [byCat, setByCat] = useState(false);
   const [petted, setPetted] = useState(false);
 
-  useEffect(() => startTracking(), []);
-
   const closePopup = useCallback(() => setPopup(null), []);
-  const showCv = useCallback(() => {
-    setPopup('cv');
-    track('cv', 'opened the CV');
-  }, []);
-  const showEmail = useCallback(() => {
-    setPopup('email');
-    track('contact', 'opened contact');
-  }, []);
+  const showCv = useCallback(() => setPopup('cv'), []);
+  const showEmail = useCallback(() => setPopup('email'), []);
 
   const enter = (id: PlaceId) => {
     setVisited((v) => new Set(v).add(id));
@@ -72,8 +63,7 @@ export default function PlayApp() {
       return;
     }
     setOpen(id);
-    setOrange(null);
-    track(`visit-${id}`, `visited the ${placeById(id).name}`);
+    setCrane(null);
   };
 
   const goToStop = (index: number) => {
@@ -90,9 +80,8 @@ export default function PlayApp() {
   const startTour = () => {
     setWalked(true);
     setOpen(null);
-    setOrange(null);
+    setCrane(null);
     setFinale('waiting');
-    track('tour', 'started the tour');
     goToStop(0);
   };
   const endTour = () => {
@@ -107,7 +96,6 @@ export default function PlayApp() {
       if (tour.index + 1 < TOUR.length) goToStop(tour.index + 1);
       else {
         setTour(null);
-        track('tour-end', 'finished the tour');
       }
     }, STOP_MS);
     return () => window.clearTimeout(timer);
@@ -118,7 +106,6 @@ export default function PlayApp() {
   useEffect(() => {
     if (open || tour || finale !== 'waiting' || visited.size < PLACES.length) return;
     setFinale('shown');
-    track('finale', 'saw every building');
   }, [open, tour, finale, visited]);
 
   useEffect(() => {
@@ -126,22 +113,22 @@ export default function PlayApp() {
       if (e.key !== 'Escape' || popup) return;
       if (open) leave();
       else if (tour) endTour();
-      else if (orange !== null) setOrange(null);
+      else if (crane !== null) setCrane(null);
       else if (finale === 'shown') setFinale('done');
     };
     // Capture: runs before a popup's own Escape handler, while we still know it is open.
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [popup, open, finale, leave, tour, orange]);
+  }, [popup, open, finale, leave, tour, crane]);
 
   const busy = open !== null || finale === 'shown' || popup !== null;
   const side = open ? cardSide(open) : null;
-  const treat = orange === null ? null : ORANGES[orange];
+  const treat = crane === null ? null : CRANES[crane];
   const hint = !walked ? 'hello' : tour || busy ? null : near ? 'door' : byCat ? 'cat' : null;
 
   return (
     <LangProvider fixedLang="en" title={pageTitle}>
-      <div className="play fixed inset-0 overflow-hidden bg-[#a7cf5b] font-play text-words">
+      <div className="play fixed inset-0 overflow-hidden bg-[#b9d68c] font-play text-words">
         <TopBar onResume={showCv} onContact={showEmail} music={music.on} onMusic={music.toggle} night={night} onNight={toggleNight} onTour={startTour} />
         <main>
           <Town
@@ -155,11 +142,10 @@ export default function PlayApp() {
             onNear={setNear}
             onEnter={enter}
             found={found}
-            onOrange={(id) => {
+            onCrane={(id) => {
               setFound((f) => new Set(f).add(id));
-              setOrange(id);
+              setCrane(id);
               music.chime();
-              track(`orange-${id + 1}`, `found orange ${id + 1}`);
             }}
             onCat={(close) => {
               setByCat(close);
@@ -168,7 +154,6 @@ export default function PlayApp() {
             onPet={() => {
               setPetted(true);
               music.chime();
-              track('cat', 'petted a cat');
             }}
             onWalk={() => {
               setWalked(true);
@@ -196,8 +181,8 @@ export default function PlayApp() {
           {treat && !tour && !open && finale !== 'shown' && (
             <section role="status" className="slide-in panel fixed inset-x-2 top-[7.6rem] z-20 mx-auto max-w-md p-3 pl-4 sm:top-[8.6rem] xl:top-24">
               <div className="flex items-start justify-between gap-2">
-                <h2 className="pt-1.5 text-2xl leading-tight">{found.size === ORANGES.length ? 'You found all 5 oranges!' : `Orange ${found.size} of ${ORANGES.length}`}</h2>
-                <button type="button" onClick={() => setOrange(null)} aria-label="Close" className="-mr-1 grid h-11 w-11 shrink-0 cursor-pointer place-items-center">
+                <h2 className="pt-1.5 text-2xl leading-tight">{found.size === CRANES.length ? 'You found all 5 paper cranes!' : `Paper crane ${found.size} of ${CRANES.length}`}</h2>
+                <button type="button" onClick={() => setCrane(null)} aria-label="Close" className="-mr-1 grid h-11 w-11 shrink-0 cursor-pointer place-items-center">
                   <X className="h-5 w-5" aria-hidden />
                 </button>
               </div>
@@ -205,7 +190,7 @@ export default function PlayApp() {
               {treat.link && <a className="btn my-2 bg-sticker text-ink" href={treat.link.href} target="_blank" rel="noreferrer">{treat.link.label}</a>}
             </section>
           )}
-          {treat && found.size === ORANGES.length && <Confetti />}
+          {treat && found.size === CRANES.length && <Confetti />}
           {tour && (
             <TourCard
               index={tour.index}

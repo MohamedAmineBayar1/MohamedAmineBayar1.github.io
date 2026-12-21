@@ -171,7 +171,7 @@ export default function Exhibit({ id, reduced }: { id: PlaceId; reduced: boolean
   }, [step, steps, every]);
   return (
     <figure className="mt-3">
-      <svg viewBox="0 0 380 150" role="img" aria-label={alt} className="block w-full rounded-xl border-[2.5px] border-ink bg-[#e9f0ff]">
+      <svg viewBox="0 0 380 150" role="img" aria-label={alt} className="block w-full rounded-xl border-[2.5px] border-ink bg-[#fbeee6]">
         <Art step={step} />
       </svg>
       <figcaption className="mt-1 flex min-h-8 items-center justify-between text-sm text-muted">

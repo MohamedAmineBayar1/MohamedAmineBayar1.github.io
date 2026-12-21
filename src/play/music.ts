@@ -1,161 +1,251 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
- * Calm lofi made on the fly with Web Audio: electric piano, soft bass and drums, vinyl crackle.
- * Nothing to download or license.
+ * "Sakura Sakura", a traditional Japanese song in the public domain, played on the fly with Web
+ * Audio: a plucked koto, a bamboo flute and a soft room around them. Nothing to download or license.
  */
 
-const BEAT = 60 / 72;
+const BEAT = 60 / 66;
 export const BAR = BEAT * 4;
-const SWING = BEAT * 0.09;
-const LEVEL = 0.9;
+const LEVEL = 1.35;
 
-/** One chord per bar, as MIDI notes; the first is the bass. */
-const CHORDS = [
-  [38, 53, 57, 60, 64], // Dm9
-  [43, 53, 57, 59, 64], // G13
-  [36, 52, 55, 59, 62], // Cmaj9
-  [45, 52, 55, 60, 64], // Am7
-  [41, 52, 57, 60, 67], // Fmaj9
-  [40, 50, 55, 59, 64], // Em7
-  [38, 53, 57, 60, 65], // Dm7
-  [43, 53, 57, 60, 64], // G11
+/** The song, bar by bar, as [MIDI note, beats]. */
+const SONG: [number, number][][] = [
+  [[69, 1], [69, 1], [71, 2]],
+  [[69, 1], [69, 1], [71, 2]],
+  [[69, 1], [71, 1], [72, 1], [71, 1]],
+  [[69, 1], [71, 0.5], [69, 0.5], [65, 2]],
+  [[64, 1], [60, 1], [64, 1], [65, 1]],
+  [[64, 1], [64, 0.5], [60, 0.5], [59, 2]],
+  [[69, 1], [71, 1], [72, 1], [71, 1]],
+  [[69, 1], [71, 0.5], [69, 0.5], [65, 2]],
+  [[64, 1], [60, 1], [64, 1], [65, 1]],
+  [[64, 1], [64, 0.5], [60, 0.5], [59, 2]],
+  [[69, 1], [69, 1], [71, 2]],
+  [[69, 1], [69, 1], [71, 2]],
+  [[64, 1], [65, 1], [71, 0.5], [69, 0.5], [65, 1]],
+  [[64, 4]],
 ];
-const SCALE = [72, 74, 76, 79, 81, 84];
+/** Low strings under each bar of the song. */
+const UNDER = [
+  [45, 52, 57], [45, 52, 57], [45, 52, 57], [41, 48, 53], [45, 52, 57], [40, 47, 52], [45, 52, 57],
+  [41, 48, 53], [45, 52, 57], [40, 47, 52], [45, 52, 57], [45, 52, 57], [41, 48, 53], [40, 47, 52],
+];
+/** A quiet stretch between verses, wandering over the song's own five notes. */
+const REST = 8;
+const REST_UNDER = [[45, 52, 57], [41, 48, 53], [40, 47, 52], [45, 52, 57]];
+const SCALE = [64, 65, 69, 71, 72, 76, 77];
+const FLUTE = [[76, 72], [77, 76], [71, 72], [69, 71]];
+const VERSE = SONG.length + REST;
+
 const hz = (note: number) => 440 * 2 ** ((note - 69) / 12);
 
 export interface Player {
   /** Schedules bar number `bar` to start at time `t`. */
   bar: (bar: number, t: number) => void;
   volume: (level: number, t: number) => void;
-  /** A small rising phrase for a nice surprise. */
+  /** A wind bell for a nice surprise. */
   chime: (t: number) => void;
   /** Night is a little darker and softer. */
   night: (on: boolean, t: number) => void;
 }
 
 export function createPlayer(ctx: BaseAudioContext): Player {
+  const rate = ctx.sampleRate;
   const master = ctx.createGain();
   master.gain.value = 0;
   const glue = ctx.createDynamicsCompressor();
   glue.threshold.value = -18;
   glue.ratio.value = 3;
-  const tape = ctx.createBiquadFilter();
-  tape.type = 'lowpass';
-  tape.frequency.value = 3200;
-  tape.connect(glue).connect(master).connect(ctx.destination);
+  const air = ctx.createBiquadFilter();
+  air.type = 'lowpass';
+  air.frequency.value = 5200;
+  air.connect(glue).connect(master).connect(ctx.destination);
 
-  const echo = ctx.createDelay(2);
-  echo.delayTime.value = BEAT * 0.75;
-  const feedback = ctx.createGain();
-  feedback.gain.value = 0.32;
-  echo.connect(feedback).connect(echo);
-  echo.connect(tape);
+  // A wooden hall: noise that dies away over three seconds.
+  const hall = ctx.createBuffer(2, rate * 3, rate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = hall.getChannelData(ch);
+    let soft = 0;
+    for (let i = 0; i < d.length; i++) {
+      soft += (Math.random() * 2 - 1 - soft) * 0.35;
+      d[i] = soft * Math.exp((-i / rate) * 2.1);
+    }
+  }
+  const room = ctx.createConvolver();
+  room.buffer = hall;
+  const wet = ctx.createGain();
+  wet.gain.value = 0.5;
+  room.connect(wet).connect(air);
 
-  const noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+  const noise = ctx.createBuffer(1, rate * 2, rate);
   const hiss = noise.getChannelData(0);
   for (let i = 0; i < hiss.length; i++) hiss[i] = Math.random() * 2 - 1;
 
-  // Vinyl: faint hiss with a pop now and then.
-  const vinyl = ctx.createBuffer(1, ctx.sampleRate * 5, ctx.sampleRate);
-  const groove = vinyl.getChannelData(0);
-  for (let i = 0; i < groove.length; i++) groove[i] = (Math.random() * 2 - 1) * 0.02;
-  for (let n = 0; n < 45; n++) {
-    const at = Math.floor(Math.random() * (groove.length - 60));
-    const loud = 0.08 + Math.random() * 0.25;
-    for (let i = 0; i < 40; i++) groove[at + i] += (Math.random() * 2 - 1) * loud * Math.exp(-i / 9);
-  }
-  const record = ctx.createBufferSource();
-  record.buffer = vinyl;
-  record.loop = true;
-  const recordGain = ctx.createGain();
-  recordGain.gain.value = 0.16;
-  record.connect(recordGain).connect(glue);
-  record.start();
-
-  const envelope = (t: number, peak: number, attack: number, length: number) => {
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(peak, t + attack);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + length);
-    return g;
+  /** One plucked string (Karplus-Strong): a burst of noise circling a short, slightly dull loop. */
+  const strings = new Map<number, { buffer: AudioBuffer; speed: number }>();
+  const string = (note: number) => {
+    const ready = strings.get(note);
+    if (ready) return ready;
+    const f = hz(note);
+    const loop = Math.round(rate / f - 0.5);
+    const buffer = ctx.createBuffer(1, Math.floor(rate * 3.2), rate);
+    const d = buffer.getChannelData(0);
+    const pluck = new Float32Array(loop);
+    let soft = 0;
+    for (let i = 0; i < loop; i++) {
+      soft += (Math.random() * 2 - 1 - soft) * 0.6;
+      pluck[i] = soft;
+    }
+    // Plucked near one end, which gives the koto its hollow brightness.
+    const from = Math.max(1, Math.floor(loop * 0.13));
+    let mean = 0;
+    for (let i = 0; i < loop; i++) {
+      d[i] = pluck[i] - pluck[(i + from) % loop];
+      mean += d[i] / loop;
+    }
+    let peak = 0;
+    for (let i = 0; i < loop; i++) {
+      d[i] -= mean;
+      peak = Math.max(peak, Math.abs(d[i]));
+    }
+    for (let i = 0; i < loop; i++) d[i] /= peak;
+    const keep = 0.001 ** (1 / (f * (note < 60 ? 4.5 : 3)));
+    for (let i = loop; i < d.length; i++) d[i] = keep * 0.5 * (d[i - loop] + d[Math.max(0, i - loop - 1)]);
+    const fade = Math.floor(rate * 0.3);
+    for (let i = 0; i < fade; i++) d[d.length - 1 - i] *= i / fade;
+    // The loop is a whole number of samples; the playback speed corrects the pitch.
+    const made = { buffer, speed: (f * (loop + 0.5)) / rate };
+    strings.set(note, made);
+    return made;
   };
-  const tone = (type: OscillatorType, freq: number, t: number, length: number, out: AudioNode) => {
-    const o = ctx.createOscillator();
-    o.type = type;
-    o.frequency.value = freq;
-    o.connect(out);
-    o.start(t);
-    o.stop(t + length + 0.05);
-    return o;
-  };
-
-  /** Electric piano: a sine whose bell-like overtone dies quickly. */
-  const keys = (note: number, t: number, length: number, loud: number, wet = false) => {
-    const g = envelope(t, loud, 0.012, length);
-    g.connect(tape);
-    if (wet) g.connect(echo);
-    const o = tone('sine', hz(note), t, length, g);
-    o.detune.value = Math.random() * 10 - 5;
-    const bell = envelope(t, hz(note) * 1.1, 0.004, 0.5);
-    bell.connect(o.frequency);
-    tone('sine', hz(note) * 2, t, 0.5, bell);
-    const body = ctx.createGain();
-    body.gain.value = 0.22;
-    body.connect(g);
-    tone('triangle', hz(note), t, length, body).detune.value = 6;
-  };
-  const bass = (note: number, t: number, length: number) => {
-    const g = envelope(t, 0.3, 0.02, length);
-    g.connect(tape);
-    tone('sine', hz(note), t, length, g);
-  };
-  const kick = (t: number) => {
-    const g = envelope(t, 0.42, 0.004, 0.26);
-    g.connect(glue);
-    const o = tone('sine', 105, t, 0.26, g);
-    o.frequency.setValueAtTime(105, t);
-    o.frequency.exponentialRampToValueAtTime(46, t + 0.11);
-  };
-  const brush = (t: number, loud: number, length: number, type: BiquadFilterType, freq: number) => {
+  const koto = (note: number, t: number, loud: number, bend = false) => {
+    const { buffer, speed } = string(note);
     const s = ctx.createBufferSource();
-    s.buffer = noise;
-    const f = ctx.createBiquadFilter();
-    f.type = type;
-    f.frequency.value = freq;
-    const g = envelope(t, loud, 0.003, length);
-    s.connect(f).connect(g).connect(glue);
-    s.start(t, Math.random() * 0.5, length + 0.05);
+    s.buffer = buffer;
+    s.playbackRate.setValueAtTime(speed, t);
+    if (bend) {
+      // The left hand presses the string behind the bridge.
+      s.playbackRate.setValueAtTime(speed, t + 0.28);
+      s.playbackRate.linearRampToValueAtTime(speed * 1.028, t + 0.4);
+      s.playbackRate.linearRampToValueAtTime(speed, t + 0.62);
+    }
+    const g = ctx.createGain();
+    g.gain.value = loud * (0.92 + Math.random() * 0.16);
+    s.connect(g);
+    g.connect(air);
+    g.connect(room);
+    s.start(t);
+  };
+
+  /** Bamboo flute: a near-pure tone that slides up into the note, with breath and a late vibrato. */
+  const flute = (note: number, t: number, length: number, loud: number) => {
+    const f = hz(note);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(loud, t + 0.22);
+    g.gain.setValueAtTime(loud, t + length * 0.6);
+    g.gain.linearRampToValueAtTime(0, t + length);
+    g.connect(air);
+    g.connect(room);
+    const vibrato = ctx.createOscillator();
+    vibrato.frequency.value = 4.6;
+    const depth = ctx.createGain();
+    depth.gain.setValueAtTime(0, t);
+    depth.gain.setValueAtTime(0, t + 0.5);
+    depth.gain.linearRampToValueAtTime(13, t + Math.max(0.9, length * 0.7));
+    vibrato.connect(depth);
+    vibrato.start(t);
+    vibrato.stop(t + length + 0.05);
+    for (const [k, amount] of [[1, 1], [2, 0.16], [3, 0.07]]) {
+      const o = ctx.createOscillator();
+      o.frequency.setValueAtTime(f * k * 0.972, t);
+      o.frequency.exponentialRampToValueAtTime(f * k, t + 0.18);
+      depth.connect(o.detune);
+      const part = ctx.createGain();
+      part.gain.value = amount;
+      o.connect(part).connect(g);
+      o.start(t);
+      o.stop(t + length + 0.05);
+    }
+    const breath = ctx.createBufferSource();
+    breath.buffer = noise;
+    breath.loop = true;
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.value = f * 2;
+    band.Q.value = 1.4;
+    const puff = ctx.createGain();
+    puff.gain.setValueAtTime(0.32, t);
+    puff.gain.linearRampToValueAtTime(0.09, t + 0.35);
+    breath.connect(band).connect(puff).connect(g);
+    breath.start(t, Math.random());
+    breath.stop(t + length + 0.05);
   };
 
   return {
     bar(bar, t) {
-      const [root, ...chord] = CHORDS[bar % CHORDS.length];
-      // Chord rolled slightly, then a lighter echo of it late in the bar.
-      chord.forEach((n, i) => keys(n, t + i * 0.022, BAR * 0.95, 0.075));
-      if (bar % 2) chord.slice(1).forEach((n, i) => keys(n, t + BEAT * 2.5 + SWING + i * 0.018, BEAT * 1.6, 0.045));
-      bass(root, t, BEAT * 1.9);
-      bass(bar % 4 === 3 ? root + 7 : root, t + BEAT * 2.5 + SWING, BEAT * 1.3);
-      // The drums join after two bars.
-      if (bar >= 2) {
-        kick(t);
-        kick(t + BEAT * 2.5 + SWING);
-        for (const b of [1, 3]) brush(t + BEAT * b + 0.012, 0.075, 0.17, 'bandpass', 1700);
-        for (let i = 0; i < 8; i++) brush(t + (BEAT / 2) * i + (i % 2 ? SWING : 0), i % 2 ? 0.014 : 0.022, 0.05, 'highpass', 7000);
+      const verse = Math.floor(bar / VERSE);
+      const at = bar % VERSE;
+      const late = () => Math.random() * 0.014;
+      if (at < SONG.length) {
+        const [low, fifth, octave] = UNDER[at];
+        koto(low, t, 0.26);
+        koto(fifth, t + BEAT * 1.5 + late(), 0.13);
+        koto(octave, t + BEAT * 2 + late(), 0.14);
+        koto(fifth, t + BEAT * 3 + late(), 0.11);
+        // The koto sings the first verse; the flute takes over the next.
+        let beat = 0;
+        for (const [note, beats] of SONG[at]) {
+          const when = t + beat * BEAT + late();
+          if (verse % 2) {
+            flute(note, when, beats * BEAT * 0.98, 0.1);
+            if (beat === 0) koto(note, when, 0.12);
+          } else {
+            koto(note, when, 0.34, beats === 2);
+            if (beats === 2) koto(note - 12, when + BEAT, 0.12);
+          }
+          beat += beats;
+        }
+        return;
       }
-      // A few melody notes, never on every bar.
-      if (bar >= 4 && Math.random() < 0.7) {
-        let step = Math.floor(Math.random() * SCALE.length);
-        for (const beat of [0.5, 1.5, 2, 3, 3.5]) {
-          if (Math.random() < 0.45) continue;
-          keys(SCALE[step], t + BEAT * beat + (beat % 1 ? SWING : 0), BEAT * 1.5, 0.05, true);
+      const n = at - SONG.length;
+      const [low, fifth, octave] = REST_UNDER[n % REST_UNDER.length];
+      koto(low, t, 0.24);
+      koto(fifth, t + BEAT, 0.13);
+      koto(octave, t + BEAT * 2, 0.13);
+      if (n % 2 === 0) {
+        const [first, second] = FLUTE[(n / 2 + verse) % FLUTE.length];
+        flute(first, t + BEAT, BEAT * 2.6, 0.075);
+        flute(second, t + BEAT * 3.7, BEAT * 3, 0.065);
+      } else if (n === REST - 1) {
+        // A run down the strings leads back into the song.
+        [77, 76, 72, 71, 69, 65, 64].forEach((note, i) => koto(note, t + BEAT * 2 + i * 0.13, 0.13 + i * 0.012));
+      } else {
+        let step = 2 + Math.floor(Math.random() * 3);
+        for (const beat of [0.5, 1.5, 2.5, 3]) {
+          if (Math.random() < 0.3) continue;
+          koto(SCALE[step], t + BEAT * beat + late(), 0.17, beat === 3);
           step = Math.max(0, Math.min(SCALE.length - 1, step + (Math.random() < 0.5 ? -1 : 1)));
         }
       }
     },
-    chime: (t) => [76, 79, 84].forEach((n, i) => keys(n, t + i * 0.09, 0.9, 0.11, true)),
+    chime(t) {
+      for (const [f, loud, length] of [[2093, 0.07, 2.2], [2637, 0.05, 1.8], [5274, 0.02, 0.9]]) {
+        const o = ctx.createOscillator();
+        o.frequency.value = f;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(loud, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+        o.connect(g);
+        g.connect(glue);
+        g.connect(room);
+        o.start(t);
+        o.stop(t + length);
+      }
+    },
     volume: (level, t) => master.gain.setTargetAtTime(level * LEVEL, t, 0.25),
-    night: (on, t) => tape.frequency.setTargetAtTime(on ? 1700 : 3200, t, 0.6),
+    night: (on, t) => air.frequency.setTargetAtTime(on ? 2600 : 5200, t, 0.6),
   };
 }
 

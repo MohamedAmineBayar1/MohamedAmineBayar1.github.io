@@ -1,9 +1,10 @@
-import { BUILDINGS, LAMPS, SEA_ROW, TILE, WORLD_W, type Point } from '../world';
+import { BIG_TREE, BUILDINGS, LAMPS, SEA_ROW, TILE, TREES, WORLD_W, type Point } from '../world';
 import { drawSign } from './buildings';
+import { isPine } from './props';
 import { scatter, type Ctx } from './ink';
 
-type Glow = 'warm' | 'lime';
-const RGB: Record<Glow, string> = { warm: '255,176,72', lime: '170,255,80' };
+type Glow = 'warm' | 'lime' | 'pink';
+const RGB: Record<Glow, string> = { warm: '255,176,72', lime: '170,255,80', pink: '255,120,170' };
 const sprites = new Map<Glow, HTMLCanvasElement>();
 
 function sprite(kind: Glow) {
@@ -25,11 +26,11 @@ function sprite(kind: Glow) {
 
 /** Lights per building: [x from the left wall, height, radius, strength, colour]. */
 const LIGHTS: Record<string, [number, number, number, number, Glow?][]> = {
-  er: [[48, 58, 46, 0.75], [104, 58, 46, 0.75], [216, 58, 46, 0.75], [272, 58, 46, 0.75], [160, 40, 90, 0.5]],
-  school: [[46, 60, 46, 0.75], [102, 60, 46, 0.75], [218, 60, 46, 0.75], [274, 60, 46, 0.75], [160, 204, 52, 0.75], [160, 40, 90, 0.4]],
-  hangar: [[200, 70, 190, 0.75]],
-  library: [[160, 45, 120, 0.65], [40, 60, 80, 0.45], [280, 60, 80, 0.45], [160, 205, 90, 0.4]],
-  lab: [[58, 60, 60, 0.75], [262, 60, 60, 0.75], [66, 166, 85, 0.6, 'lime'], [160, 40, 90, 0.4]],
+  er: [[38, 57, 46, 0.75], [88, 57, 46, 0.75], [232, 57, 46, 0.75], [282, 57, 46, 0.75], [160, 40, 90, 0.5]],
+  school: [[38, 57, 46, 0.75], [86, 57, 46, 0.75], [234, 57, 46, 0.75], [282, 57, 46, 0.75], [160, 173, 50, 0.75], [160, 40, 90, 0.4]],
+  hangar: [[200, 60, 170, 0.65], [66, 93, 60, 0.9], [334, 93, 60, 0.9]],
+  library: [[160, 45, 120, 0.65], [40, 60, 80, 0.45], [280, 60, 80, 0.45], [112, 192, 36, 0.7], [160, 192, 36, 0.7], [208, 192, 36, 0.7], [140, 251, 32, 0.7], [180, 251, 32, 0.7]],
+  lab: [[60, 57, 64, 0.75], [260, 57, 64, 0.75], [86, 210, 80, 0.6, 'pink'], [160, 40, 90, 0.4]],
 };
 
 /** Darkens the finished scene, then adds every light. `n` runs from 0 (day) to 1 (night). */
@@ -52,9 +53,15 @@ export function drawNight(ctx: Ctx, n: number, t: number, view: { x: number; y: 
   };
   for (const b of BUILDINGS) for (const [x, up, r, s, kind] of LIGHTS[b.id]) glow(b.col * TILE + x, (b.row + b.h) * TILE - up, r, s, kind);
   for (const [c, r] of LAMPS) {
-    glow((c + 0.5) * TILE, (r + 0.85) * TILE - 74, 40, 0.95);
+    glow((c + 0.5) * TILE, (r + 0.85) * TILE - 56, 40, 0.95);
     glow((c + 0.5) * TILE, (r + 0.85) * TILE - 24, 150, 0.45);
   }
+  // Blossom keeps its pink after dark
+  glow((BIG_TREE.col + 1) * TILE, (BIG_TREE.row + 2) * TILE - 115, 170, 0.75, 'pink');
+  TREES.forEach(([c, r], i) => {
+    if (!isPine(i)) glow((c + 0.5) * TILE, (r + 0.8) * TILE - 50, 72, 0.62, 'pink');
+  });
+  // Fireflies
   for (let i = 0; i < 46; i++) {
     const x = scatter(i + 11) * WORLD_W + Math.sin(t * 0.5 + i * 2) * 30;
     const y = scatter(i + 23) * (SEA_ROW - 4) * TILE + Math.cos(t * 0.4 + i) * 22;

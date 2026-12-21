@@ -1,7 +1,7 @@
 import type { Point } from './world';
 import { TILE } from './world';
 
-export interface Orange {
+export interface Crane {
   id: number;
   at: Point;
   fact: string;
@@ -10,12 +10,12 @@ export interface Orange {
 
 const tile = (col: number, row: number): Point => ({ x: col * TILE, y: row * TILE });
 
-/** Hidden oranges. Edit the facts freely; the game only needs `at` to be open ground. */
-export const ORANGES: Orange[] = [
+/** Hidden paper cranes. Edit the facts freely; the game only needs `at` to be open ground. */
+export const CRANES: Crane[] = [
   {
     id: 0,
-    at: tile(24.2, 12.6),
-    fact: "This big jar is a nod to Nabeul, the Tunisian coast town where I'm based. It is known for its pottery and orange blossom.",
+    at: tile(25.6, 15.4),
+    fact: "This town dreams of Japan, but I'm based in Nabeul, on the Tunisian coast.",
   },
   {
     id: 1,
@@ -37,7 +37,7 @@ export const ORANGES: Orange[] = [
   {
     id: 4,
     at: tile(38.4, 24.6),
-    fact: "The music isn't a recording. Your browser is playing it live, note by note, from code.",
+    fact: "The song is Sakura Sakura, an old Japanese folk tune. It isn't a recording: your browser plays the koto and flute live, from code.",
   },
 ];
 

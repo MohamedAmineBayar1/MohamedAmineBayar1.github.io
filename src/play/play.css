@@ -2,13 +2,18 @@
 
 @theme {
   --font-play: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+  --font-manga: 'Shippori Mincho', 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+  --color-ink: #231c29;
+  --color-sticker: #f9b3cb;
+  --color-manga: #c93421;
+  --color-cobalt: #2c4f8f;
   /* Cards, buttons and bubbles; darker at night. */
-  --color-sheet: #ffffff;
-  --color-words: #17161d;
+  --color-sheet: #fffaf2;
+  --color-words: #231c29;
 }
 
 .dark {
-  --color-sheet: #20264f;
+  --color-sheet: #2a2447;
   --color-words: #eef1ff;
   --color-muted: #aab3d6;
   --color-cobalt: #8db0ff;
@@ -26,8 +31,10 @@ body,
 .play h2,
 .play h3 {
   font-family: var(--font-manga);
-  font-weight: 400;
-  letter-spacing: 0.02em;
+  font-weight: 800;
+}
+.play .font-manga {
+  font-weight: 800;
 }
 
 /* Inked button: presses into its own shadow. */
