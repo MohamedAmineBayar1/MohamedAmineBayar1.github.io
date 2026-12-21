@@ -67,3 +67,6 @@ readable, focusable and selectable. A game engine (Phaser) was ruled out: about 
 - The hidden oranges are now paper cranes. Visit counts are removed.
 - After Amine's review: plain boat sails, the Tunisian flag back on the school, and a slower, softer
   song led by the flute.
+- Speed: still things are painted once and reused (`draw/cache.ts`), fixed night lights are baked into
+  one picture, and slow machines draw fewer pixels. Measured on an Intel UHD laptop chip at 1920 x 1000:
+  17-20 fps before, 80-95 after.

@@ -143,16 +143,15 @@ export function drawGround(ctx: Ctx) {
 
 /** Moving ripples on the water. */
 export function drawWaves(ctx: Ctx, t: number) {
+  ctx.beginPath();
   for (let i = 0; i < 26; i++) {
     const x = ((scatter(i) * WORLD_W + t * 10) % (WORLD_W + 80)) - 40;
     const y = SHORE + 26 + scatter(i + 40) * 110 + Math.sin(t * 1.4 + i) * 3;
-    ctx.beginPath();
     ctx.moveTo(x, y);
     ctx.quadraticCurveTo(x + 8, y - 7, x + 16, y);
     ctx.quadraticCurveTo(x + 24, y - 7, x + 32, y);
-    ctx.strokeStyle = '#d8f6fb';
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
   }
+  ctx.strokeStyle = '#d8f6fb';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
 }
-

@@ -4,6 +4,7 @@ import type { Side } from './places';
 import { CATS, CRANES, PET_REACH, PICK_REACH, near as within } from './surprises';
 import { TOUR_SPEED } from './tour';
 import { TOP, drawBuilding } from './draw/buildings';
+import { forgetPictures, setPictureScale } from './draw/cache';
 import { drawGround, drawWaves } from './draw/ground';
 import { drawHero, type Facing } from './draw/hero';
 import type { Ctx } from './draw/ink';
@@ -145,26 +146,36 @@ export default function Town(props: Props) {
 
   useEffect(() => {
     const canvas = canvasRef.current!;
-    const ctx = canvas.getContext('2d')!;
+    const ctx = canvas.getContext('2d', { alpha: false })!;
     const ground = document.createElement('canvas');
-    const GROUND_SCALE = 1.5;
-    ground.width = WORLD_W * GROUND_SCALE;
-    ground.height = WORLD_H * GROUND_SCALE;
-    const groundCtx = ground.getContext('2d')!;
-    groundCtx.scale(GROUND_SCALE, GROUND_SCALE);
-    drawGround(groundCtx);
+    let groundScale = 0;
+    const paintGround = (s: number) => {
+      groundScale = s;
+      ground.width = Math.round(WORLD_W * s);
+      ground.height = Math.round(WORLD_H * s);
+      const g = ground.getContext('2d', { alpha: false })!;
+      g.scale(s, s);
+      drawGround(g);
+    };
+    // Lettering that arrives late would otherwise stay in the fallback font.
+    document.fonts.addEventListener('loadingdone', forgetPictures);
 
+    /** Drops a little on machines that cannot keep up; see `pace`. */
+    let quality = 1;
     let dpr = 1;
     let vw = 0;
     let vh = 0;
     const resize = () => {
-      dpr = Math.min(2, window.devicePixelRatio || 1);
+      dpr = Math.min(2, window.devicePixelRatio || 1) * quality;
       vw = canvas.clientWidth;
       vh = canvas.clientHeight;
       canvas.width = Math.round(vw * dpr);
       canvas.height = Math.round(vh * dpr);
       // Small screens see less of the town, not a tinier one; the town always fills the window.
       game.zoom = Math.max(vw < 640 ? 0.8 : clamp(vw / 1400, 0.9, 1.5), vw / WORLD_W, vh / WORLD_H);
+      setPictureScale(game.zoom * dpr);
+      const s = Math.min(2, game.zoom * dpr);
+      if (s !== groundScale) paintGround(s);
     };
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
@@ -236,7 +247,7 @@ export default function Town(props: Props) {
       ctx.restore();
     };
 
-    const render = (t: number) => {
+    const render = (t: number, dt: number) => {
       const z = game.zoom;
       const w = vw / z;
       const h = vh / z;
@@ -244,13 +255,15 @@ export default function Town(props: Props) {
       const shiftX = !wide || !latest.current.card || latest.current.card === 'bottom' ? 0 : (latest.current.card === 'right' ? 215 : -215) / z;
       const shiftY = latest.current.card === 'bottom' ? h * 0.13 : latest.current.card && !wide ? h * 0.3 : 0;
       const aim = { x: clamp(game.pos.x + shiftX - w / 2, 0, WORLD_W - w), y: clamp(game.pos.y + shiftY - 30 - h / 2, 0, WORLD_H - h) };
-      const ease = game.cam && !latest.current.reduced ? 0.12 : 1;
+      const ease = game.cam && !latest.current.reduced ? 1 - Math.exp(-dt * 7.7) : 1;
       game.cam = game.cam ? { x: game.cam.x + (aim.x - game.cam.x) * ease, y: game.cam.y + (aim.y - game.cam.y) * ease } : aim;
-      const cam = { x: clamp(game.cam.x, 0, Math.max(0, WORLD_W - w)), y: clamp(game.cam.y, 0, Math.max(0, WORLD_H - h)) };
+      // Whole screen pixels only: still things then neither blur nor shimmer while walking.
+      const snap = (v: number) => Math.round(v * z * dpr) / (z * dpr);
+      const cam = { x: snap(clamp(game.cam.x, 0, Math.max(0, WORLD_W - w))), y: snap(clamp(game.cam.y, 0, Math.max(0, WORLD_H - h))) };
       ctx.setTransform(z * dpr, 0, 0, z * dpr, -cam.x * z * dpr, -cam.y * z * dpr);
       ctx.lineJoin = 'round';
       ctx.lineCap = 'round';
-      ctx.drawImage(ground, 0, 0, WORLD_W, WORLD_H);
+      ctx.drawImage(ground, cam.x * groundScale, cam.y * groundScale, w * groundScale, h * groundScale, cam.x, cam.y, w, h);
       drawWaves(ctx, t);
 
       const seen = (x: number, y: number, reach: number, tall: number) =>
@@ -299,22 +312,46 @@ export default function Town(props: Props) {
       }
     };
 
+    /** Every two seconds: below 40 frames a second, draw with fewer pixels, down to two thirds. */
+    let frames = 0;
+    let since = performance.now() + 1500; // loading does not count
+    const pace = (now: number, gap: number) => {
+      if (gap > 500) {
+        // Back from another tab: start counting afresh.
+        frames = 0;
+        since = now;
+      }
+      if (now < since) return;
+      frames++;
+      if (now - since < 2000) return;
+      const fps = (frames * 1000) / (now - since);
+      if (fps < 40 && quality > 0.67) {
+        quality = Math.max(0.67, quality - 0.17);
+        resize();
+      }
+      frames = 0;
+      since = now;
+    };
+
     let last = performance.now();
     let dusk = latest.current.night ? 1 : 0;
     let clock = 0;
     let frame = requestAnimationFrame(function loop(now) {
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const gap = now - last;
+      const dt = Math.min(0.1, gap / 1000);
       last = now;
       if (!latest.current.reduced) clock += dt;
       const aim = latest.current.night ? 1 : 0;
       dusk = latest.current.reduced ? aim : clamp(dusk + Math.sign(aim - dusk) * dt * 1.4, 0, 1);
       update(dt);
-      render(clock);
+      render(clock, dt);
+      pace(now, gap);
       frame = requestAnimationFrame(loop);
     });
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      document.fonts.removeEventListener('loadingdone', forgetPictures);
     };
   }, [game]);
 

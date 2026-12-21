@@ -1,3 +1,4 @@
+import { stamp, stampTurned } from './cache';
 import { C, circle, ink, line, poly, rect, scatter, tone, type Ctx } from './ink';
 
 /** Puffs of blossom outlined as one shape, with a few open flowers. */
@@ -19,40 +20,52 @@ export const isPine = (seed: number) => seed % 6 === 5;
 
 /** Cherry tree, with a pine here and there; the origin is the foot of the trunk. */
 export function drawTree(ctx: Ctx, t: number, seed: number) {
+  const sway = Math.sin(t * 0.9 + seed) * 0.02;
+  if (isPine(seed)) {
+    stamp(ctx, 'pine trunk', [-30, -84, 80, 100], (c) => {
+      shadow(c);
+      line(c, [0, 0, -4, -24, 5, -48, 0, -72], 12);
+      line(c, [0, 0, -4, -24, 5, -48, 0, -72], 6.5, C.wood);
+    });
+    ctx.save();
+    ctx.rotate(sway / 2);
+    stampTurned(ctx, 'pine needles', [-48, -100, 100, 84], (c) => {
+      for (const [x, y, w] of [[-17, -34, 23], [20, -48, 24], [-12, -64, 22], [4, -82, 20]]) {
+        c.beginPath();
+        c.ellipse(x, y, w, 11, 0, 0, Math.PI * 2);
+        ink(c, C.leaf, 3);
+        c.beginPath();
+        c.ellipse(x - 3, y - 4, w * 0.68, 4.5, 0, 0, Math.PI * 2);
+        ink(c, '#77ab62', 0);
+      }
+    });
+    ctx.restore();
+    return;
+  }
+  stamp(ctx, 'cherry trunk', [-30, -50, 80, 66], (c) => {
+    shadow(c);
+    const trunk = [[0, 0, -2, -16, 0, -34], [-1, -20, -14, -36], [0, -22, 15, -38]];
+    for (const b of trunk) line(c, b, 11);
+    for (const b of trunk) line(c, b, 5.5, C.wood);
+  });
+  ctx.save();
+  ctx.translate(0, -28);
+  ctx.rotate(sway);
+  const kind = seed % 4; // four different crowns are plenty
+  stampTurned(ctx, `blossom ${kind}`, [-48, -62, 96, 74], (c) => blossom(c, [[-22, -14, 18], [22, -14, 18], [-12, -34, 18], [13, -35, 18], [0, -16, 21]], kind));
+  ctx.restore();
+}
+
+function shadow(ctx: Ctx) {
   ctx.fillStyle = tone(ctx);
   ctx.beginPath();
   ctx.ellipse(10, 0, 32, 11, 0, 0, Math.PI * 2);
   ctx.fill();
-  const sway = Math.sin(t * 0.9 + seed) * 0.02;
-  if (isPine(seed)) {
-    // Pine: flat clouds of needles on a leaning trunk
-    line(ctx, [0, 0, -4, -24, 5, -48, 0, -72], 12);
-    line(ctx, [0, 0, -4, -24, 5, -48, 0, -72], 6.5, C.wood);
-    ctx.save();
-    ctx.rotate(sway / 2);
-    for (const [x, y, w] of [[-17, -34, 23], [20, -48, 24], [-12, -64, 22], [4, -82, 20]]) {
-      ctx.beginPath();
-      ctx.ellipse(x, y, w, 11, 0, 0, Math.PI * 2);
-      ink(ctx, C.leaf, 3);
-      ctx.beginPath();
-      ctx.ellipse(x - 3, y - 4, w * 0.68, 4.5, 0, 0, Math.PI * 2);
-      ink(ctx, '#77ab62', 0);
-    }
-    ctx.restore();
-    return;
-  }
-  const trunk = [[0, 0, -2, -16, 0, -34], [-1, -20, -14, -36], [0, -22, 15, -38]];
-  for (const b of trunk) line(ctx, b, 11);
-  for (const b of trunk) line(ctx, b, 5.5, C.wood);
-  ctx.save();
-  ctx.translate(0, -28);
-  ctx.rotate(sway);
-  blossom(ctx, [[-22, -14, 18], [22, -14, 18], [-12, -34, 18], [13, -35, 18], [0, -16, 21]], seed);
-  ctx.restore();
 }
 
 /** Stone lantern; the origin is its foot. The light itself is added at night. */
-export function drawLamp(ctx: Ctx) {
+export const drawLamp = (ctx: Ctx) => stamp(ctx, 'lantern', [-26, -94, 52, 98], (c) => paintLamp(c));
+function paintLamp(ctx: Ctx) {
   rect(ctx, -14, -8, 28, 9, C.stone, 2, 2.8);
   rect(ctx, -6, -40, 12, 33, C.stone, 1, 2.8);
   rect(ctx, -13, -47, 26, 8, C.stone, 2, 2.8);
@@ -70,7 +83,8 @@ export function drawLamp(ctx: Ctx) {
 }
 
 /** Bonsai in a glazed tray; the origin is its foot. */
-export function drawPot(ctx: Ctx, seed: number) {
+export const drawPot = (ctx: Ctx, seed: number) => stamp(ctx, `bonsai ${seed % 2}`, [-28, -60, 56, 66], (c) => paintPot(c, seed));
+function paintPot(ctx: Ctx, seed: number) {
   line(ctx, [0, -14, -7, -24, 3, -34], 8);
   line(ctx, [0, -14, -7, -24, 3, -34], 3.6, C.wood);
   for (const [x, y, w] of [[-11, -30, 11], [10, -36, 12], [0, -47, 11]]) {
@@ -85,6 +99,16 @@ export function drawPot(ctx: Ctx, seed: number) {
 
 /** The old cherry tree in the plaza, tied with a sacred rope. The origin is the foot of its trunk. */
 export function drawBigTree(ctx: Ctx, t: number) {
+  stamp(ctx, 'old trunk', [-56, -116, 116, 128], paintOldTrunk);
+  ctx.save();
+  ctx.translate(0, -100);
+  ctx.rotate(Math.sin(t * 0.7) * 0.012);
+  stampTurned(ctx, 'old blossom', [-94, -90, 188, 124], (c) =>
+    blossom(c, [[-62, 2, 25], [62, 2, 25], [-44, -30, 28], [44, -31, 28], [-16, -52, 28], [18, -53, 28], [-22, -8, 26], [24, -8, 26], [0, -28, 30]], 3));
+  ctx.restore();
+}
+
+function paintOldTrunk(ctx: Ctx) {
   ctx.beginPath();
   ctx.moveTo(-40, 2);
   ctx.quadraticCurveTo(-20, -12, -19, -52);
@@ -107,15 +131,11 @@ export function drawBigTree(ctx: Ctx, t: number) {
   line(ctx, [-20, -45, 0, -39, 21, -45], 11);
   line(ctx, [-20, -45, 0, -39, 21, -45], 6, '#f0d9a2');
   for (const x of [-12, 0, 12]) poly(ctx, [x - 4, -39, x + 4, -39, x + 1, -30, x + 6, -30, x - 2, -17, x, -26, x - 5, -26], '#fff', 1.8);
-  ctx.save();
-  ctx.translate(0, -100);
-  ctx.rotate(Math.sin(t * 0.7) * 0.012);
-  blossom(ctx, [[-62, 2, 25], [62, 2, 25], [-44, -30, 28], [44, -31, 28], [-16, -52, 28], [18, -53, 28], [-22, -8, 26], [24, -8, 26], [0, -28, 30]], 3);
-  ctx.restore();
 }
 
 /** Vermilion gate across the path to the sea. The origin is midway between its feet. */
-export function drawTorii(ctx: Ctx) {
+export const drawTorii = (ctx: Ctx) => stamp(ctx, 'torii', [-110, -146, 220, 154], (c) => paintTorii(c));
+function paintTorii(ctx: Ctx) {
   for (const s of [-1, 1]) {
     poly(ctx, [s * 60 - 8, 0, s * 54 - 7, -112, s * 54 + 7, -112, s * 60 + 8, 0], C.red, 3.5);
     rect(ctx, s * 60 - 12, -12, 24, 13, C.ink, 2, 2);
@@ -150,16 +170,19 @@ export function drawPetals(ctx: Ctx, t: number, view: { x: number; y: number; w:
     ctx.translate(view.x - 20 + wrap(x - view.x, view.w + 40), view.y - 20 + wrap(y - view.y, view.h + 40));
     ctx.rotate(t * speed + i);
     ctx.scale(1, 0.55 + 0.4 * Math.sin(t * 1.7 * speed + i * 2));
-    ctx.beginPath();
-    ctx.moveTo(0, 6);
-    ctx.quadraticCurveTo(-7, 0, -3, -6);
-    ctx.lineTo(0, -4);
-    ctx.lineTo(3, -6);
-    ctx.quadraticCurveTo(7, 0, 0, 6);
-    ink(ctx, i % 3 ? '#ffc4d8' : '#fff0f5', 0);
-    ctx.strokeStyle = C.rose;
-    ctx.lineWidth = 1.1;
-    ctx.stroke();
+    const pale = i % 3 === 0;
+    stampTurned(ctx, pale ? 'pale petal' : 'petal', [-8, -8, 16, 16], (c) => {
+      c.beginPath();
+      c.moveTo(0, 6);
+      c.quadraticCurveTo(-7, 0, -3, -6);
+      c.lineTo(0, -4);
+      c.lineTo(3, -6);
+      c.quadraticCurveTo(7, 0, 0, 6);
+      ink(c, pale ? '#fff0f5' : '#ffc4d8', 0);
+      c.strokeStyle = C.rose;
+      c.lineWidth = 1.1;
+      c.stroke();
+    });
     ctx.restore();
   }
 }
