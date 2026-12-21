@@ -13,6 +13,7 @@ import { STOP_MS, TOUR } from './tour';
 import Confetti from './Confetti';
 import Town, { type TownHandle } from './Town';
 import { useMusic } from './music';
+import VolumeControl from './VolumeControl';
 import { useTheme } from '../useTheme';
 import type { PlaceId } from './world';
 
@@ -42,6 +43,7 @@ export default function PlayApp() {
   const { theme, toggle: toggleNight } = useTheme();
   const night = theme === 'dark';
   const music = useMusic(night);
+  const [volumeOpen, setVolumeOpen] = useState(false);
   const town = useRef<TownHandle>(null);
   const bubble = useRef<HTMLDivElement>(null);
 
@@ -111,7 +113,8 @@ export default function PlayApp() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || popup) return;
-      if (open) leave();
+      if (volumeOpen) setVolumeOpen(false);
+      else if (open) leave();
       else if (tour) endTour();
       else if (crane !== null) setCrane(null);
       else if (finale === 'shown') setFinale('done');
@@ -119,7 +122,7 @@ export default function PlayApp() {
     // Capture: runs before a popup's own Escape handler, while we still know it is open.
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [popup, open, finale, leave, tour, crane]);
+  }, [popup, open, finale, leave, tour, crane, volumeOpen]);
 
   const busy = open !== null || finale === 'shown' || popup !== null;
   const side = open ? cardSide(open) : null;
@@ -129,7 +132,7 @@ export default function PlayApp() {
   return (
     <LangProvider fixedLang="en" title={pageTitle}>
       <div className="play fixed inset-0 overflow-hidden bg-[#b9d68c] font-play text-words">
-        <TopBar onResume={showCv} onContact={showEmail} music={music.on} onMusic={music.toggle} night={night} onNight={toggleNight} onTour={startTour} />
+        <TopBar onResume={showCv} onContact={showEmail} volume={<VolumeControl on={music.on} volume={music.volume} open={volumeOpen} onOpen={setVolumeOpen} onToggle={music.toggle} onVolume={music.setVolume} />} night={night} onNight={toggleNight} onTour={startTour} />
         <main>
           <Town
             ref={town}

@@ -114,6 +114,8 @@ export default function Town(props: Props) {
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (latest.current.paused || e.ctrlKey || e.metaKey || e.altKey) return;
+      // On the volume slider, the arrow keys belong to the slider.
+      if ((e.target as HTMLElement).closest?.('input')) return;
       const onControl = (e.target as HTMLElement).closest?.('button, a, input') != null;
       if ((e.code === 'Enter' || e.code === 'Space') && !onControl && game.near) {
         e.preventDefault();

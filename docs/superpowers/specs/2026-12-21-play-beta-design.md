@@ -70,3 +70,4 @@ readable, focusable and selectable. A game engine (Phaser) was ruled out: about 
 - Speed: still things are painted once and reused (`draw/cache.ts`), fixed night lights are baked into
   one picture, and slow machines draw fewer pixels. Measured on an Intel UHD laptop chip at 1920 x 1000:
   17-20 fps before, 80-95 after.
+- The music starts quieter, and the music button opens a volume slider with mute; the choice is remembered.

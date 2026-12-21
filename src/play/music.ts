@@ -7,7 +7,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 const BEAT = 60 / 52;
 export const BAR = BEAT * 4;
-const LEVEL = 0.6;
+/** Loudness with the slider at its top. */
+const LEVEL = 1;
+const DEFAULT_VOLUME = 0.5;
 
 /** The song, bar by bar, as [MIDI note, beats]. */
 const SONG: [number, number][][] = [
@@ -239,16 +241,34 @@ export function createPlayer(ctx: BaseAudioContext): Player {
 }
 
 const STORAGE_KEY = 'play-music';
+const VOLUME_KEY = 'play-volume';
+
+const recall = (key: string) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+const remember = (key: string, value: string) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* storage unavailable: the choice still applies for this visit */
+  }
+};
+/** Ears hear loudness in steps, not in a straight line; squaring makes the slider feel even. */
+const gainOf = (volume: number) => volume * volume;
 
 /** Music starts with the visitor's first tap or key: browsers block sound before that. */
 export function useMusic(night: boolean) {
-  const [on, setOn] = useState(() => {
-    try {
-      return localStorage.getItem(STORAGE_KEY) !== 'off';
-    } catch {
-      return true;
-    }
+  const [on, setOn] = useState(() => recall(STORAGE_KEY) !== 'off');
+  const [volume, setLevel] = useState(() => {
+    const saved = Number(recall(VOLUME_KEY));
+    return saved > 0 && saved <= 1 ? saved : DEFAULT_VOLUME;
   });
+  const loudness = useRef(volume);
+  loudness.current = volume;
   const [touched, setTouched] = useState(false);
   const [hidden, setHidden] = useState(document.hidden);
   const audio = useRef<{ ctx: AudioContext; player: Player; bar: number; next: number } | null>(null);
@@ -277,7 +297,7 @@ export function useMusic(night: boolean) {
     }
     const a = audio.current;
     void a.ctx.resume();
-    a.player.volume(1, a.ctx.currentTime);
+    a.player.volume(gainOf(loudness.current), a.ctx.currentTime);
     const fill = () => {
       if (a.ctx.state !== 'running') return;
       if (a.next < a.ctx.currentTime) a.next = a.ctx.currentTime + 0.1;
@@ -300,23 +320,34 @@ export function useMusic(night: boolean) {
 
   useEffect(() => {
     const a = audio.current;
+    if (live.current && a) a.player.volume(gainOf(volume), a.ctx.currentTime);
+  }, [volume]);
+
+  useEffect(() => {
+    const a = audio.current;
     a?.player.night(night, a.ctx.currentTime);
   }, [night, playing]);
 
   const toggle = useCallback(() => {
     setOn((v) => {
-      try {
-        localStorage.setItem(STORAGE_KEY, v ? 'off' : 'on');
-      } catch {
-        /* storage unavailable: the choice still applies for this visit */
-      }
+      remember(STORAGE_KEY, v ? 'off' : 'on');
       return !v;
     });
+    // Dragging down to silence passes through the faintest steps; come back at a level one can hear.
+    setLevel((v) => (v < 0.2 ? DEFAULT_VOLUME : v));
+  }, []);
+  /** Sliding to zero mutes; sliding up from there plays again. */
+  const setVolume = useCallback((next: number) => {
+    setOn(next > 0);
+    remember(STORAGE_KEY, next > 0 ? 'on' : 'off');
+    if (next <= 0) return; // unmuting later returns to the last audible level
+    setLevel(next);
+    remember(VOLUME_KEY, String(next));
   }, []);
   /** Heard only while the music is on. */
   const chime = useCallback(() => {
     const a = audio.current;
     if (live.current && a) a.player.chime(a.ctx.currentTime + 0.02);
   }, []);
-  return { on, toggle, chime };
+  return { on, volume, toggle, setVolume, chime };
 }
