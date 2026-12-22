@@ -42,7 +42,8 @@ export class Scene {
   /** Which project is open, or -1. */
   open = -1;
   revealAll = false;
-  dark = true;
+  /** The page is dark only; the light look is still drawn when this is false. */
+  private dark = true;
   reduced = false;
   /** The name tag of each card, moved along with it on the opening screen. */
   tags: (HTMLElement | null)[] = [];

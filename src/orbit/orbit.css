@@ -1,19 +1,4 @@
 :root {
-  --bg-top: #e3ebfb;
-  --bg-mid: #f6f8fd;
-  --bg-low: #ffffff;
-  --text: #0b0e16;
-  --soft: #4d576b;
-  --line: rgba(20, 32, 62, 0.16);
-  --glass: rgba(255, 255, 255, 0.66);
-  --solid: #0b0e16;
-  --on-solid: #ffffff;
-  --sheet: #ffffff;
-  --accent: #d9480f;
-  color-scheme: light;
-}
-
-.dark {
   --bg-top: #121b33;
   --bg-mid: #0a0e1a;
   --bg-low: #07080d;

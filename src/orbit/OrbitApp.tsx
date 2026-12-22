@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Moon, Sun } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight } from 'lucide-react';
 import en from '../i18n/en';
-import { useTheme } from '../useTheme';
 import About from './About';
 import Detail from './Detail';
 import { ITEMS } from './items';
@@ -15,7 +14,6 @@ const LAST = ITEMS.length - 1;
 
 /** The portfolio as eight project cards circling a portrait; scrolling lines them up, a click opens one. */
 export default function OrbitApp() {
-  const { theme, toggle } = useTheme();
   const { motion, toggleMotion } = useMotion();
   const reduced = !motion;
   const root = useRef<HTMLDivElement>(null);
@@ -71,8 +69,8 @@ export default function OrbitApp() {
 
   useEffect(() => {
     if (!scene.current) return;
-    Object.assign(scene.current, { dark: theme === 'dark', reduced, revealAll, open });
-  }, [theme, reduced, revealAll, open]);
+    Object.assign(scene.current, { reduced, revealAll, open });
+  }, [reduced, revealAll, open]);
 
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
@@ -170,9 +168,6 @@ export default function OrbitApp() {
           <a href="/play/">Play the game</a>
         </nav>
         <div className="bar-end">
-          <button type="button" className="round" onClick={toggle} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
-            {theme === 'dark' ? <Sun aria-hidden /> : <Moon aria-hidden />}
-          </button>
           <a className="pill-btn" href="#contact">Contact <ArrowUpRight aria-hidden /></a>
         </div>
       </header>
