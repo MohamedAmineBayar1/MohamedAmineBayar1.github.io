@@ -324,9 +324,43 @@ ol {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 44px;
-  font-size: 15px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 99px;
+  background: var(--solid);
+  color: var(--on-solid);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cue span {
+  margin-right: -0.4em;
+}
+
+/* Sits at the foot of a card, which takes the clicks; scene.ts moves it. */
+.name-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: var(--solid);
+  color: var(--on-solid);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.name-tag i {
+  margin-right: 3px;
+  font-style: normal;
   font-weight: 500;
+  opacity: 0.68;
 }
 
 .switches {
@@ -345,6 +379,15 @@ ol {
   min-height: 44px;
   font-size: 15px;
   font-weight: 500;
+}
+
+.switch b {
+  font-weight: inherit;
+  white-space: pre;
+}
+
+.switch b:first-of-type {
+  margin-right: -12px;
 }
 
 .switch span {
@@ -884,6 +927,33 @@ footer {
   }
 }
 
+@media (min-width: 820px) and (max-width: 1000px) {
+  .lead {
+    max-width: 10em;
+  }
+}
+
+@media (max-width: 349px) {
+  .orbit .cue svg {
+    display: none;
+  }
+
+  .orbit .cue {
+    left: 12px;
+    padding: 0 11px;
+    font-size: 13px;
+  }
+
+  .orbit .switches {
+    right: 12px;
+    gap: 8px;
+  }
+
+  .orbit .switch {
+    font-size: 13px;
+  }
+}
+
 @media (max-width: 819px) {
   .bar {
     grid-template-columns: 1fr auto;
@@ -899,7 +969,22 @@ footer {
   }
 
   .cue {
+    left: 16px;
+    bottom: 12px;
+    transform: none;
+    min-height: 44px;
+    padding: 0 14px;
+    gap: 6px;
+    font-size: 14px;
+  }
+
+  .cue span {
     display: none;
+  }
+
+  .name-tag {
+    padding: 5px 10px;
+    font-size: 13px;
   }
 
   .intro {
@@ -918,16 +1003,23 @@ footer {
   }
 
   .switches {
-    left: 16px;
     right: 16px;
     bottom: 12px;
     flex-direction: row;
-    justify-content: space-between;
+    gap: 14px;
   }
 
   .switch {
-    gap: 8px;
+    gap: 6px;
     font-size: 14px;
+  }
+
+  .switch b:first-of-type {
+    display: none;
+  }
+
+  .switch b {
+    text-transform: capitalize;
   }
 
   .close {

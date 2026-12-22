@@ -1,8 +1,8 @@
 import { drawArt } from './art';
 import { ITEMS } from './items';
 import {
-  CARD_RATIO, SLIDE, VIEW_DISTANCE, carry, clamp, damp, detailPose, galleryPose, hits, isNarrow, mixPose, orbitPose, placeOf, portraitBox, ring, rotation, smooth,
-  stepOf, type Pose, type Size,
+  CARD_RATIO, SLIDE, VIEW_DISTANCE, carry, clamp, damp, detailPose, galleryPose, hits, isNarrow, mixPose, orbitPose, placeOf, portraitBox, project, ring, rotation, smooth,
+  stepOf, tagAlpha, type Pose, type Size,
 } from './pose';
 import { readView } from './view';
 import { CARD_FS, CARD_VS, FULL_VS, GLOW_FS, PORTRAIT_FS, RING_FS, RING_VS, TRAIL_FS } from './shaders';
@@ -44,6 +44,8 @@ export class Scene {
   revealAll = false;
   dark = true;
   reduced = false;
+  /** The name tag of each card, moved along with it on the opening screen. */
+  tags: (HTMLElement | null)[] = [];
 
   private gl: WebGL2RenderingContext;
   private card!: Program;
@@ -325,7 +327,26 @@ export class Scene {
     this.move(dt, now, gallery, index);
     this.paintTrail(dt);
     this.draw(gallery, covered);
+    this.placeTags(gallery);
   };
+
+  private placeTags(gallery: number) {
+    const v = this.view;
+    const hero = 1 - smooth(gallery * 4);
+    this.poses.forEach((p, i) => {
+      const tag = this.tags[i];
+      if (!tag || !p) return;
+      // Under the mouse the "Open" label already says the name.
+      const alpha = hero * this.shown[i] * (1 - this.lift[i]) * tagAlpha(v, this.turn + (i / ITEMS.length) * Math.PI * 2);
+      tag.style.visibility = alpha < 0.02 ? 'hidden' : 'visible';
+      if (alpha < 0.02) return;
+      const at = project(v, p, 0.5, 1);
+      // Clear of the switches and the button along the bottom.
+      if (!isNarrow(v)) at.y = Math.min(at.y, v.h - 118);
+      tag.style.opacity = alpha.toFixed(3);
+      tag.style.transform = `translate(${at.x.toFixed(1)}px, ${at.y.toFixed(1)}px) translate(-50%, calc(-100% - 8px))`;
+    });
+  }
 
   private move(dt: number, now: number, gallery: number, index: number) {
     const v = this.view;

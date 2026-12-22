@@ -77,7 +77,15 @@ export function ring(v: Size, sway = STILL) {
   };
 }
 
-/** A point on the ring; angle 0 is the front, a quarter turn is the right-hand side. */
+/**
+ * How clearly a card at this angle carries its name tag, 0 to 1: the front few on a wide window,
+ * only the front one on a phone, so the tags never touch.
+ */
+export function tagAlpha(v: Size, angle: number) {
+  const c = Math.cos(angle);
+  return isNarrow(v) ? smooth((c - 0.925) / 0.035) : smooth((c - 0.56) / 0.18);
+}
+
 /**
  * How far round the ring a movement of the mouse carries the cards, in radians. Sideways, the front
  * cards go the way the mouse goes; up and down does the same for the cards at the sides.
@@ -87,6 +95,7 @@ export function carry(v: Size, dx: number, dy: number, x: number) {
   return ((dx - dy * side) / v.w) * 0.55;
 }
 
+/** A point on the ring; angle 0 is the front, a quarter turn is the right-hand side. */
 export function ringPoint(v: Size, angle: number, sway = STILL) {
   const r = ring(v, sway);
   const s = Math.sin(angle);

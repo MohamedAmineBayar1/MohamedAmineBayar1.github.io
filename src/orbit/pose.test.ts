@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ITEMS } from './items';
-import { CARD_RATIO, carry, damp, detailPose, galleryPose, hits, orbitPose, placeOf, portraitBox, project } from './pose';
+import { CARD_RATIO, carry, damp, detailPose, galleryPose, hits, orbitPose, placeOf, portraitBox, project, tagAlpha } from './pose';
 
 const SIZES = [{ w: 1920, h: 1080 }, { w: 1366, h: 720 }, { w: 1024, h: 768 }, { w: 390, h: 844 }, { w: 360, h: 640 }];
 
@@ -81,4 +81,14 @@ it('damps the same way at any frame rate', () => {
 
 it('has eight different projects', () => {
   expect(new Set(ITEMS.map((i) => i.project.id)).size).toBe(8);
+});
+
+it('names the front cards only, and just one at a time on a phone', () => {
+  const named = (w: number, turn: number) =>
+    Array.from({ length: 8 }, (_, i) => tagAlpha({ w, h: 720 }, turn + (i / 8) * Math.PI * 2)).filter((a) => a > 0.02).length;
+  for (let turn = 0; turn < Math.PI * 2; turn += 0.02) {
+    expect(named(1366, turn)).toBeGreaterThanOrEqual(2);
+    expect(named(1366, turn)).toBeLessThanOrEqual(3);
+    expect(named(390, turn)).toBeLessThanOrEqual(1);
+  }
 });

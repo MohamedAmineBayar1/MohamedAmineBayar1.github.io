@@ -22,6 +22,7 @@ export default function OrbitApp() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const pill = useRef<HTMLDivElement>(null);
   const scene = useRef<Scene | null>(null);
+  const tags = useRef<(HTMLElement | null)[]>([]);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   /** Where to put the page and the focus back once a project closes. */
   const back = useRef<{ y: number | null; focus: Element | null }>({ y: null, focus: null });
@@ -57,6 +58,7 @@ export default function OrbitApp() {
     };
     try {
       scene.current = new Scene(canvas.current, { onFrame, onHover: setHover, onLost: () => setFlat(true) });
+      scene.current.tags = tags.current;
     } catch (e) {
       console.warn('3D scene unavailable, showing the plain page:', e);
       setFlat(true);
@@ -195,19 +197,22 @@ export default function OrbitApp() {
           <canvas ref={canvas} aria-hidden hidden={flat} />
 
           <div className="hero-hud">
+            {!flat && ITEMS.map((it, i) => (
+              <span key={it.art} ref={(el) => { tags.current[i] = el; }} className="name-tag" aria-hidden><i>Project</i> {it.name}</span>
+            ))}
             <div className="intro">
               <p className="tag"><i aria-hidden /> AI Engineer · internship from {en.availability.start}</p>
               <p className="lead">I build AI systems that reason and explain themselves.</p>
             </div>
             {!flat && (
               <>
-                <button type="button" className="cue" onClick={() => go(0)}>Scroll to explore <ArrowDown aria-hidden /></button>
+                <button type="button" className="cue" onClick={() => go(0)}><span>See my </span>{ITEMS.length} projects <ArrowDown aria-hidden /></button>
                 <div className="switches">
                   <button type="button" role="switch" aria-checked={motion} className="switch" onClick={toggleMotion}>
                     Motion <span aria-hidden />
                   </button>
-                  <button type="button" role="switch" aria-checked={revealAll} className="switch" onClick={() => setRevealAll((r) => !r)}>
-                    Show all in colour <span aria-hidden />
+                  <button type="button" role="switch" aria-checked={revealAll} className="switch" aria-label="Show all in colour" onClick={() => setRevealAll((r) => !r)}>
+                    <b>Show all in </b><b>colour</b> <span aria-hidden />
                   </button>
                 </div>
               </>
