@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Gamepad2 } from 'lucide-react';
 import en from '../i18n/en';
 import About from './About';
 import Detail from './Detail';
@@ -9,6 +9,7 @@ import { portraitBox, stepOf } from './pose';
 import { Scene, type Frame } from './scene';
 import { useMotion } from './useMotion';
 import { readView } from './view';
+import Welcome from './Welcome';
 
 const LAST = ITEMS.length - 1;
 
@@ -168,6 +169,7 @@ export default function OrbitApp() {
           <a href="/play/">Play the game</a>
         </nav>
         <div className="bar-end">
+          <a className="round play" href="/play/" aria-label="Play the game" title="Play the game"><Gamepad2 aria-hidden /></a>
           <a className="pill-btn" href="#contact">Contact <ArrowUpRight aria-hidden /></a>
         </div>
       </header>
@@ -251,6 +253,7 @@ export default function OrbitApp() {
         {hover >= 0 && <span>{inGallery && hover !== active ? 'View' : 'Open'} {ITEMS[hover].name} <ArrowUpRight /></span>}
       </div>
 
+      <Welcome />
       {open >= 0 && <Detail index={open} flat={flat} onClose={close} onNext={next} />}
       <p className="sr" aria-live="polite">{phase === 'gallery' ? `Project ${active + 1} of ${ITEMS.length}: ${item.name}` : ''}</p>
     </div>

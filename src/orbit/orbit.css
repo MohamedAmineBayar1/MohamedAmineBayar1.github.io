@@ -252,6 +252,101 @@ ol {
   transform: translateX(3px);
 }
 
+/* On a phone the menu is hidden, so the game gets a button of its own. */
+.round.play {
+  display: none;
+}
+
+/* ---- Welcome popup ---- */
+
+.welcome {
+  width: calc(100% - 24px);
+  max-width: 520px;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--sheet);
+  color: var(--text);
+}
+
+/* It takes focus itself on opening, so no outline; its buttons keep theirs. */
+.welcome:focus-visible {
+  outline: none;
+}
+
+.welcome::backdrop {
+  background: rgba(5, 7, 13, 0.62);
+  backdrop-filter: blur(6px);
+}
+
+.orbit[data-motion='on'] .welcome {
+  animation: rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.welcome-in {
+  position: relative;
+  padding: 14px 14px 26px;
+}
+
+.welcome img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 34dvh;
+  object-fit: cover;
+  border-radius: 18px;
+}
+
+.welcome .round {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  background: var(--sheet);
+}
+
+.welcome .round:hover {
+  background: var(--solid);
+}
+
+.welcome h2 {
+  margin: 22px 14px 0;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.welcome p {
+  margin: 10px 14px 0;
+  color: var(--soft);
+}
+
+.welcome-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 22px 14px 0;
+}
+
+.welcome-choice .pill-btn {
+  flex: 1 1 190px;
+  justify-content: center;
+  min-height: 48px;
+}
+
+.pill-btn.plain {
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--text);
+}
+
+.welcome .welcome-later {
+  margin-top: 16px;
+  font-size: 14px;
+}
+
 /* ---- Words on the scene ---- */
 
 .hero-hud,
@@ -940,6 +1035,10 @@ footer {
 }
 
 @media (max-width: 819px) {
+  .round.play {
+    display: grid;
+  }
+
   .bar {
     grid-template-columns: 1fr auto;
     padding-block: 14px;

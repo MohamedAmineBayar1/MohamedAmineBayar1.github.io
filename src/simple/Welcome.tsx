@@ -1,30 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Gamepad2, X } from 'lucide-react';
 import { useContent } from '../i18n';
-
-const SEEN_KEY = 'welcome-seen';
-
-function remember() {
-  try {
-    sessionStorage.setItem(SEEN_KEY, '1');
-  } catch {
-    /* storage unavailable: the popup simply shows again next time */
-  }
-}
-
-/** Not twice in the same tab (so not on the way back from the game), nor on a link to a section. */
-function shouldShow(): boolean {
-  if (window.location.hash) return false;
-  try {
-    return !sessionStorage.getItem(SEEN_KEY);
-  } catch {
-    return true;
-  }
-}
+import { rememberWelcome, shouldWelcome } from '../welcome';
 
 /** Shown when the homepage opens: play the game, or go on to the portfolio. */
 export default function Welcome() {
-  const [open, setOpen] = useState(shouldShow);
+  const [open, setOpen] = useState(shouldWelcome);
   const dialog = useRef<HTMLDialogElement>(null);
   const t = useContent().simple.game;
 
@@ -39,7 +20,7 @@ export default function Welcome() {
   }, [open]);
 
   const close = useCallback(() => {
-    remember();
+    rememberWelcome();
     setOpen(false);
   }, []);
 
@@ -80,7 +61,7 @@ export default function Welcome() {
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <a
             href="/play/"
-            onClick={remember}
+            onClick={rememberWelcome}
             className="focus-ring inline-flex h-12 sm:flex-1 items-center justify-center gap-2.5 rounded-xl bg-solid px-5 font-medium text-on-solid transition-transform hover:-translate-y-0.5"
           >
             <Gamepad2 className="h-5 w-5" aria-hidden /> {t.play}
