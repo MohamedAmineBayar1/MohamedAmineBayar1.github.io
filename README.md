@@ -15,9 +15,15 @@ npm run dev     # http://localhost:3000
 
 All text lives in `src/i18n/en.ts` and `src/i18n/fr.ts` (the short manga lines are in their `manga` section). Contact details are in `src/data/portfolioData.ts`; the page is `src/manga/MangaPage.tsx`.
 
-## Homepage: the simple version
+## Homepage: projects in orbit
 
-The homepage (`index.html`) is the calm card-based version (EN/FR, light/dark), code in `src/simple/`.
+Eight project cards circle a portrait; scrolling lines them up, a click opens one. Drawn with plain WebGL 2
+(`src/orbit/scene.ts`, `shaders.ts`), layout maths in `pose.ts`, card pictures drawn by code in `art.ts`.
+Project text comes from `src/i18n/en.ts`; the order and short names are in `items.ts`. English only, dark only.
+
+## Former homepage: `/classic/`
+
+The calm card-based version (EN/FR, light/dark), `classic/index.html`, code in `src/simple/`. Linked from the footer.
 The previous manga homepage is kept at `/manga/` (`manga/index.html`, code in `src/manga/`).
 
 ## Manga book trials: `/bw/` and `/color/`
@@ -31,13 +37,7 @@ A small Japanese town in cherry blossom season to walk through, where each build
 "Sakura Sakura" played live by code (`music.ts`). Tour stops are in `tour.ts`, hidden paper cranes and their facts in
 `surprises.ts`.
 Code in `src/play/`; project text comes from `src/i18n/en.ts`. The homepage offers it in a welcome popup
-(`src/simple/Welcome.tsx`, once per browser tab) and with a Play button in its top bar.
-
-## Orbit version (draft): `/orbit/`
-
-Eight project cards circle a portrait; scrolling lines them up, a click opens one. Drawn with plain WebGL 2
-(`src/orbit/scene.ts`, `shaders.ts`), layout maths in `pose.ts`, card pictures drawn by code in `art.ts`.
-Project text comes from `src/i18n/en.ts`; the order and short names are in `items.ts`. Not linked from the homepage.
+(`src/orbit/Welcome.tsx`, once per browser tab) and from its top bar.
 
 ## Deploy
 

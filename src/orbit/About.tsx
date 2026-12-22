@@ -115,7 +115,7 @@ export default function About({ id, onOpen }: { id?: string; onOpen: (index: num
 
       <footer>
         <p>© {new Date().getFullYear()} {PERSONAL_INFO.name}</p>
-        <p>Project pictures are illustrations. <a href="/play/">Play the game version</a></p>
+        <p>Project pictures are illustrations. <a href="/play/">Play the game version</a> · <a href="/classic/">Classic version (English, <span lang="fr">français</span>)</a></p>
       </footer>
     </div>
   );
