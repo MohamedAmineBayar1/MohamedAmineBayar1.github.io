@@ -477,7 +477,7 @@ export class Scene {
     gl.activeTexture(gl.TEXTURE0);
     gl.uniform1i(u.uPrev, 0);
     gl.uniform2f(u.uView, this.view.w, this.view.h);
-    gl.uniform1f(u.uRadius, clamp(this.view.w * 0.078, 58, 128));
+    gl.uniform1f(u.uRadius, clamp(this.view.w * 0.042, 34, 70));
     // The trail is kept in 256 levels, so it has to sink by whole levels.
     gl.uniform1f(u.uSink, Math.max(1, Math.round((255 * TRAIL_STEP) / TRAIL_LIFE)) / 255);
     gl.uniform1f(u.uTime, this.clock);
