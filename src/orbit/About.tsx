@@ -2,13 +2,14 @@ import { useState } from 'react';
 import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import { PERSONAL_INFO } from '../data/portfolioData';
 import en from '../i18n/en';
+import type { cvLink } from './Cv';
 import { ITEMS } from './items';
 
 /** As on the CV, the 2022 internship is left out. */
 const JOBS = en.experiences.filter((e) => e.id !== 'exp-medis');
 
 /** Everything a recruiter needs in plain text, below the cards. */
-export default function About({ id, onOpen }: { id?: string; onOpen: (index: number) => void }) {
+export default function About({ id, onOpen, cv }: { id?: string; onOpen: (index: number) => void; cv: ReturnType<typeof cvLink> }) {
   const [copied, setCopied] = useState(false);
   const a = en.availability;
 
@@ -35,7 +36,7 @@ export default function About({ id, onOpen }: { id?: string; onOpen: (index: num
             <div><dt>Where</dt><dd>{a.workMode}</dd></div>
             <div><dt>Languages</dt><dd>{en.languages.map((l) => `${l.name} (${l.level})`).join(', ')}</dd></div>
           </dl>
-          <a className="pill-btn solid" href={PERSONAL_INFO.resumePdfPath} target="_blank" rel="noreferrer">Read my CV <ArrowUpRight aria-hidden /></a>
+          <a className="pill-btn solid" {...cv}>Read my CV <ArrowUpRight aria-hidden /></a>
         </div>
       </section>
 
@@ -108,7 +109,7 @@ export default function About({ id, onOpen }: { id?: string; onOpen: (index: num
             <a href={PERSONAL_INFO.phoneHref}>{PERSONAL_INFO.phone}</a>
             <a href={PERSONAL_INFO.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn</a>
             <a href={PERSONAL_INFO.githubUrl} target="_blank" rel="noreferrer">GitHub</a>
-            <a href={PERSONAL_INFO.resumePdfPath} target="_blank" rel="noreferrer">CV</a>
+            <a {...cv}>CV</a>
           </p>
         </div>
       </section>

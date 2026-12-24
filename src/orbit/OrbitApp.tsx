@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Gamepad2 } from 'lucide-react';
 import en from '../i18n/en';
 import About from './About';
+import Cv, { cvLink } from './Cv';
 import Detail from './Detail';
 import { ITEMS } from './items';
 import Name from './Name';
@@ -35,6 +36,8 @@ export default function OrbitApp() {
   const [hover, setHover] = useState(-1);
   const [open, setOpen] = useState(-1);
   const [revealAll, setRevealAll] = useState(false);
+  const [cvOpen, setCvOpen] = useState(false);
+  const cv = cvLink(() => setCvOpen(true));
 
   useEffect(() => {
     const onResize = () => setView((old) => {
@@ -170,6 +173,7 @@ export default function OrbitApp() {
         </nav>
         <div className="bar-end">
           <a className="round play" href="/play/" aria-label="Play the game" title="Play the game"><Gamepad2 aria-hidden /></a>
+          <a className="pill-btn plain cv-btn" {...cv}><span>View my </span>CV</a>
           <a className="pill-btn" href="#contact">Contact <ArrowUpRight aria-hidden /></a>
         </div>
       </header>
@@ -246,7 +250,7 @@ export default function OrbitApp() {
         <div id="top" className="stop" />
         {!flat && ITEMS.map((it, i) => <div key={it.art} id={i ? undefined : 'work'} className={`stop ${i === LAST ? 'last' : ''}`} />)}
 
-        <About id={flat ? 'work' : undefined} onOpen={(i) => show(i, true)} />
+        <About id={flat ? 'work' : undefined} onOpen={(i) => show(i, true)} cv={cv} />
       </main>
 
       <div ref={pill} className="cursor" data-on={hover >= 0 && !past} aria-hidden>
@@ -254,6 +258,7 @@ export default function OrbitApp() {
       </div>
 
       <Welcome />
+      {cvOpen && <Cv onClose={() => setCvOpen(false)} />}
       {open >= 0 && <Detail index={open} flat={flat} onClose={close} onNext={next} />}
       <p className="sr" aria-live="polite">{phase === 'gallery' ? `Project ${active + 1} of ${ITEMS.length}: ${item.name}` : ''}</p>
     </div>

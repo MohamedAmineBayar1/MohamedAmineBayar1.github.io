@@ -347,6 +347,68 @@ ol {
   font-size: 14px;
 }
 
+/* ---- CV popup ---- */
+
+.cv-btn span {
+  white-space: pre;
+}
+
+.cv-btn {
+  gap: 0;
+}
+
+.bar .cv-btn {
+  background: var(--glass);
+}
+
+.cv {
+  width: min(1000px, calc(100% - 48px));
+  height: calc(100dvh - 40px);
+  max-height: none;
+  margin: auto;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--sheet);
+  color: var(--text);
+}
+
+.cv::backdrop {
+  background: rgba(5, 7, 13, 0.62);
+  backdrop-filter: blur(6px);
+}
+
+.orbit[data-motion='on'] .cv {
+  animation: rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cv-in {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.cv-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px 12px 22px;
+}
+
+.cv h2 {
+  margin-right: auto;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.cv iframe {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #fff;
+}
+
 /* ---- Words on the scene ---- */
 
 .hero-hud,
@@ -1014,6 +1076,11 @@ footer {
 }
 
 @media (max-width: 349px) {
+  /* No room for it beside the CV; the welcome popup and the footer still offer the game. */
+  .bar .round.play {
+    display: none;
+  }
+
   .orbit .cue svg {
     display: none;
   }
@@ -1037,6 +1104,19 @@ footer {
 @media (max-width: 819px) {
   .round.play {
     display: grid;
+  }
+
+  .bar-end {
+    gap: 7px;
+  }
+
+  .bar .pill-btn {
+    padding: 0 14px;
+  }
+
+  .bar .pill-btn svg,
+  .cv-btn span {
+    display: none;
   }
 
   .bar {
@@ -1160,16 +1240,18 @@ footer {
     gap: 7px;
   }
 
+  .orbit .logo svg {
+    width: 26px;
+    height: 26px;
+  }
+
   .bar-end {
-    gap: 7px;
+    gap: 6px;
   }
 
   .bar .pill-btn {
-    padding: 0 15px;
-  }
-
-  .bar .pill-btn svg {
-    display: none;
+    padding: 0 11px;
+    font-size: 15px;
   }
 
   .mail a {
