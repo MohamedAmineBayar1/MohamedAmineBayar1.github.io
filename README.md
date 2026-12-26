@@ -39,6 +39,12 @@ A small Japanese town in cherry blossom season to walk through, where each build
 Code in `src/play/`; project text comes from `src/i18n/en.ts`. The homepage offers it in a welcome popup
 (`src/orbit/Welcome.tsx`, once per browser tab) and from its top bar.
 
+## Visit counts
+
+Each page loads [GoatCounter](https://www.goatcounter.com) (no cookies). The homepage also counts CV opens, project
+opens and contact clicks through `src/track.ts`. To leave your own visits out, open
+`https://aminebayar.dev/#toggle-goatcounter` once in each browser you use.
+
 ## Deploy
 
 Every push to `main` builds the site and publishes it to GitHub Pages

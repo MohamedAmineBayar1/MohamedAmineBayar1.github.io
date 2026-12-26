@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { ArrowUpRight, Download, X } from 'lucide-react';
 import { PERSONAL_INFO } from '../data/portfolioData';
+import { track } from '../track';
 
 const CVS = [
   { lang: 'en', label: 'English', src: PERSONAL_INFO.resumePdfPath, file: 'Mohamed_Amine_Bayar_CV.pdf', title: 'CV of Mohamed Amine Bayar' },
   { lang: 'fr', label: 'Français', src: PERSONAL_INFO.resumePdfPathFr, file: 'Mohamed_Amine_Bayar_CV_FR.pdf', title: 'CV de Mohamed Amine Bayar' },
 ];
+
+const seen = (c: (typeof CVS)[number]) => track(`cv-${c.lang}`, `CV opened: ${c.label}`);
 
 /** Link props for the CV: a click opens the popup, a click with Ctrl or without scripts opens the English PDF. */
 export const cvLink = (onOpen: () => void) => ({
@@ -13,7 +16,7 @@ export const cvLink = (onOpen: () => void) => ({
   target: '_blank',
   rel: 'noreferrer',
   onClick: (e: MouseEvent) => {
-    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return seen(CVS[0]);
     e.preventDefault();
     onOpen();
   },
@@ -37,6 +40,10 @@ export default function Cv({ onClose }: { onClose: () => void }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (embed) seen(cv);
+  }, [embed, cv]);
+
   return (
     <dialog
       ref={dialog}
@@ -56,7 +63,7 @@ export default function Cv({ onClose }: { onClose: () => void }) {
                   <button key={c.lang} type="button" lang={c.lang} aria-pressed={c === cv} onClick={() => setCv(c)}>{c.label}</button>
                 ))}
               </div>
-              <a className="pill-btn" href={cv.src} download={cv.file}>Download <Download aria-hidden /></a>
+              <a className="pill-btn" href={cv.src} download={cv.file} onClick={() => track(`cv-download-${cv.lang}`, `CV downloaded: ${cv.label}`)}>Download <Download aria-hidden /></a>
               <a className="pill-btn plain" href={cv.src} target="_blank" rel="noreferrer">Open in a new tab <ArrowUpRight aria-hidden /></a>
             </>
           )}
@@ -67,7 +74,7 @@ export default function Cv({ onClose }: { onClose: () => void }) {
         ) : (
           <div className="cv-choice">
             {CVS.map((c, i) => (
-              <a key={c.lang} className={i ? 'pill-btn plain' : 'pill-btn'} lang={c.lang} href={c.src} target="_blank" rel="noreferrer">{c.label} <ArrowUpRight aria-hidden /></a>
+              <a key={c.lang} className={i ? 'pill-btn plain' : 'pill-btn'} lang={c.lang} href={c.src} onClick={() => seen(c)} target="_blank" rel="noreferrer">{c.label} <ArrowUpRight aria-hidden /></a>
             ))}
           </div>
         )}

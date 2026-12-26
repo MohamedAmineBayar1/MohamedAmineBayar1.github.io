@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { ArrowRight, ArrowUpRight, X } from 'lucide-react';
 import { drawArt } from './art';
 import { ITEMS } from './items';
+import { track } from '../track';
 
 interface Props {
   index: number;
@@ -22,6 +23,7 @@ export default function Detail({ index, flat, onClose, onNext }: Props) {
   useEffect(() => {
     panel.current?.scrollTo(0, 0);
     title.current?.focus({ preventScroll: true });
+    track(`project-${ITEMS[index].art}`, `Project opened: ${ITEMS[index].name}`);
   }, [index]);
 
   useEffect(() => {

@@ -4,6 +4,7 @@ import { PERSONAL_INFO } from '../data/portfolioData';
 import en from '../i18n/en';
 import type { cvLink } from './Cv';
 import { ITEMS } from './items';
+import { track } from '../track';
 
 /** As on the CV, the 2022 internship is left out. */
 const JOBS = en.experiences.filter((e) => e.id !== 'exp-medis');
@@ -14,6 +15,7 @@ export default function About({ id, onOpen, cv }: { id?: string; onOpen: (index:
   const a = en.availability;
 
   const copy = async () => {
+    track('contact-copy', 'Contact: address copied');
     try {
       await navigator.clipboard.writeText(PERSONAL_INFO.email);
       setCopied(true);
@@ -100,15 +102,15 @@ export default function About({ id, onOpen, cv }: { id?: string; onOpen: (index:
         <div>
           <p className="big">{en.ui.contact.body}</p>
           <p className="mail">
-            <a href={`mailto:${PERSONAL_INFO.email}?subject=${encodeURIComponent(en.ui.contact.mailSubject)}`}>{PERSONAL_INFO.email}</a>
+            <a href={`mailto:${PERSONAL_INFO.email}?subject=${encodeURIComponent(en.ui.contact.mailSubject)}`} onClick={() => track('contact-email', 'Contact: email')}>{PERSONAL_INFO.email}</a>
             <button type="button" className="round" onClick={copy} aria-label={copied ? 'Address copied' : 'Copy the address'}>
               {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
             </button>
           </p>
           <p className="elsewhere">
-            <a href={PERSONAL_INFO.phoneHref}>{PERSONAL_INFO.phone}</a>
-            <a href={PERSONAL_INFO.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn</a>
-            <a href={PERSONAL_INFO.githubUrl} target="_blank" rel="noreferrer">GitHub</a>
+            <a href={PERSONAL_INFO.phoneHref} onClick={() => track('contact-phone', 'Contact: phone')}>{PERSONAL_INFO.phone}</a>
+            <a href={PERSONAL_INFO.linkedinUrl} target="_blank" rel="noreferrer" onClick={() => track('contact-linkedin', 'Contact: LinkedIn')}>LinkedIn</a>
+            <a href={PERSONAL_INFO.githubUrl} target="_blank" rel="noreferrer" onClick={() => track('contact-github', 'Contact: GitHub')}>GitHub</a>
             <a {...cv}>CV</a>
           </p>
         </div>
@@ -116,6 +118,7 @@ export default function About({ id, onOpen, cv }: { id?: string; onOpen: (index:
 
       <footer>
         <p>© {new Date().getFullYear()} {PERSONAL_INFO.name}</p>
+        <p>Visits are counted with <a href="https://www.goatcounter.com" target="_blank" rel="noreferrer">GoatCounter</a>: no cookies, no names.</p>
         <p>Project pictures are illustrations. <a href="/play/">Play the game version</a> · <a href="/classic/">Classic version (English, <span lang="fr">français</span>)</a></p>
       </footer>
     </div>
