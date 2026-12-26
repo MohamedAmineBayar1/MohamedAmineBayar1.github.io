@@ -1,25 +1,32 @@
-import { useEffect, useRef, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { ArrowUpRight, Download, X } from 'lucide-react';
 import { PERSONAL_INFO } from '../data/portfolioData';
 
-const src = PERSONAL_INFO.resumePdfPath;
+const CVS = [
+  { lang: 'en', label: 'English', src: PERSONAL_INFO.resumePdfPath, file: 'Mohamed_Amine_Bayar_CV.pdf', title: 'CV of Mohamed Amine Bayar' },
+  { lang: 'fr', label: 'Français', src: PERSONAL_INFO.resumePdfPathFr, file: 'Mohamed_Amine_Bayar_CV_FR.pdf', title: 'CV de Mohamed Amine Bayar' },
+];
 
-/** Link props for the CV: the popup where a PDF can be shown inside the page, a new tab elsewhere (phones). */
+/** Link props for the CV: a click opens the popup, a click with Ctrl or without scripts opens the English PDF. */
 export const cvLink = (onOpen: () => void) => ({
-  href: src,
+  href: CVS[0].src,
   target: '_blank',
   rel: 'noreferrer',
   onClick: (e: MouseEvent) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-    if (!navigator.pdfViewerEnabled || !window.matchMedia('(min-width: 820px) and (pointer: fine)').matches) return;
     e.preventDefault();
     onOpen();
   },
 });
 
-/** The CV, readable without leaving the portfolio. */
+/** Most phones can't show a PDF inside a page. */
+const canEmbed = () => navigator.pdfViewerEnabled && window.matchMedia('(min-width: 820px) and (pointer: fine)').matches;
+
+/** The CV in English or French: read in place on a computer, a choice of two PDFs elsewhere. */
 export default function Cv({ onClose }: { onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [embed] = useState(canEmbed);
+  const [cv, setCv] = useState(CVS[0]);
 
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
@@ -33,7 +40,7 @@ export default function Cv({ onClose }: { onClose: () => void }) {
   return (
     <dialog
       ref={dialog}
-      className="cv"
+      className={embed ? 'cv' : 'cv small'}
       aria-labelledby="cv-title"
       onClose={onClose}
       onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
@@ -42,11 +49,28 @@ export default function Cv({ onClose }: { onClose: () => void }) {
       <div className="cv-in">
         <div className="cv-bar">
           <h2 id="cv-title">My CV</h2>
-          <a className="pill-btn" href={src} download="Mohamed_Amine_Bayar_CV.pdf">Download <Download aria-hidden /></a>
-          <a className="pill-btn plain" href={src} target="_blank" rel="noreferrer">Open in a new tab <ArrowUpRight aria-hidden /></a>
+          {embed && (
+            <>
+              <div className="cv-langs" role="group" aria-label="CV language">
+                {CVS.map((c) => (
+                  <button key={c.lang} type="button" lang={c.lang} aria-pressed={c === cv} onClick={() => setCv(c)}>{c.label}</button>
+                ))}
+              </div>
+              <a className="pill-btn" href={cv.src} download={cv.file}>Download <Download aria-hidden /></a>
+              <a className="pill-btn plain" href={cv.src} target="_blank" rel="noreferrer">Open in a new tab <ArrowUpRight aria-hidden /></a>
+            </>
+          )}
           <button type="button" className="round" onClick={() => dialog.current?.close()} aria-label="Close the CV" title="Close"><X aria-hidden /></button>
         </div>
-        <iframe src={`${src}#toolbar=0&navpanes=0&view=FitH`} title="CV of Mohamed Amine Bayar" />
+        {embed ? (
+          <iframe key={cv.lang} src={`${cv.src}#toolbar=0&navpanes=0&view=FitH`} title={cv.title} lang={cv.lang} />
+        ) : (
+          <div className="cv-choice">
+            {CVS.map((c, i) => (
+              <a key={c.lang} className={i ? 'pill-btn plain' : 'pill-btn'} lang={c.lang} href={c.src} target="_blank" rel="noreferrer">{c.label} <ArrowUpRight aria-hidden /></a>
+            ))}
+          </div>
+        )}
       </div>
     </dialog>
   );

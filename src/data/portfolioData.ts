@@ -10,6 +10,7 @@ export const PERSONAL_INFO = {
   linkedinUrl: 'https://www.linkedin.com/in/amine-bayar',
   githubUrl: 'https://github.com/MohamedAmineBayar1',
   resumePdfPath: '/assets/Mohamed_Amine_Bayar_resume5.pdf',
+  resumePdfPathFr: '/assets/Mohamed_Amine_Bayar_CV_FR.pdf',
   avatarSrc: '/assets/anime_user_avatar_transparent.png',
   avatarInkSrc: '/assets/avatar_ink.png',
 };

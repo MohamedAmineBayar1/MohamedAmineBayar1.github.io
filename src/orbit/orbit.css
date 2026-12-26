@@ -402,6 +402,49 @@ ol {
   letter-spacing: -0.02em;
 }
 
+.cv-langs {
+  display: flex;
+  margin-right: 8px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+}
+
+.cv-langs button {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 99px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--soft);
+}
+
+.cv-langs button:hover {
+  color: var(--text);
+}
+
+.cv-langs button[aria-pressed='true'] {
+  background: var(--solid);
+  color: var(--on-solid);
+}
+
+.cv.small {
+  width: min(400px, calc(100% - 32px));
+  height: fit-content;
+}
+
+.cv-choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 6px 14px 18px;
+}
+
+.cv-choice .pill-btn {
+  justify-content: center;
+  min-height: 48px;
+}
+
 .cv iframe {
   flex: 1;
   width: 100%;
